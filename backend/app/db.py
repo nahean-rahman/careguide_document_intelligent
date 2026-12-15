@@ -20,8 +20,10 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register mappers)
 
     with engine.begin() as conn:
-        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        # Lock first: the API and the worker start together, and two concurrent
+        # CREATE EXTENSION IF NOT EXISTS can still collide on a fresh database.
         conn.execute(text("SELECT pg_advisory_xact_lock(424242)"))
+        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         Base.metadata.create_all(conn)
         conn.execute(
             text(
