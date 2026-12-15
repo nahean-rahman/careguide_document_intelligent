@@ -1,4 +1,6 @@
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// "same-origin" = the API is reached through this app's own /api route (single-container deploys).
+const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API_URL = RAW_API_URL === "same-origin" ? "" : RAW_API_URL.replace(/\/$/, "");
 
 export type Issue = { code: string; severity: "error" | "warning"; field: string | null; message: string };
 export type LineItem = { position?: number; description: string; quantity: string | null; unit_price: string | null; amount: string | null };
