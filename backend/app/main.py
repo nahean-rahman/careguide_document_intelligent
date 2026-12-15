@@ -22,6 +22,14 @@ def create_app() -> FastAPI:
                        allow_methods=["*"], allow_headers=["*"])
     app.include_router(router)
 
+    @app.middleware("http")
+    async def _security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")  # never guess a file's type
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
+
     @app.on_event("startup")
     def _startup() -> None:
         init_db()

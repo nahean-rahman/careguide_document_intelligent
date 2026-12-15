@@ -264,7 +264,8 @@ def render(r: dict, s: dict, env: dict) -> str:
          "the real API (`POST /api/documents`), processed by the same job code the deployed app runs, and stored "
          "in Postgres; times are the `processing_ms` the pipeline records for each document (parse, OCR, extraction, "
          "validation, duplicate check, cross verification, search indexing), not estimates. "
-         f"Machine: {env['cpus']} vCPU, embeddings `{env['embedding']}`, no LLM, one job at a time.", "",
+         f"Machine: {env['cpus']} vCPU, embeddings `{env['embedding']}`, no LLM, one job at a time, "
+         f"{env['ocr_workers']} pages OCR'd at once.", "",
          "### Document success and failure rate", "",
          f"- **{s['documents']} real-format documents** (68 labelled invoices from `samples/` and `samples_holdout/` "
          f"plus 6 from `samples/crosscheck/`): **{s['succeeded']} succeeded ({pct(s['success_rate'])}), "
@@ -322,9 +323,10 @@ def render(r: dict, s: dict, env: dict) -> str:
     ocr_pp = scan["parse_and_split_s"] / scan["pages"] if scan["pages"] else 0
     L += ["", f"Reading a text PDF runs at about **{pps:.0f} pages/s**; a scanned page takes about **{ocr_pp:.1f} s** "
           "of OCR. So a 1,000-page scanned PDF would need roughly "
-          f"{ocr_pp * 1000 / 60:.0f} minutes to read. Reading one file is a single job; the invoices it is split "
-          "into are separate jobs, so extra RQ workers (`docker compose up --scale worker=N`) process those in "
-          "parallel, but OCR of one file's pages is not parallelised yet. Per page of the 1,000-page text PDF, "
+          f"{ocr_pp * 1000 / 60:.0f} minutes to read. Scanned pages of one file are OCR'd {env['ocr_workers']} at a "
+          "time (`OCR_WORKERS`, one Tesseract process each), and the invoices a file is split into are separate "
+          "jobs, so extra RQ workers (`docker compose up --scale worker=N`) process those in parallel too. "
+          "Per page of the 1,000-page text PDF, "
           f"the whole run took {big['end_to_end_s'] / big['pages'] * 1000:.0f} ms. Memory stays flat because pages "
           "are not held in memory: the 1,000-page file needed "
           f"{big['peak_rss_mb'] - big['rss_before_mb']:.0f} MB more than the idle process (API, embedding model, "
@@ -371,7 +373,10 @@ def main():
         results[ph] = json.loads(line[0][len("@@RESULT@@"):])
         print(f"{ph}: done in {time.time() - t0:.0f} s", flush=True)
     s = summarize(results)
-    env = {"cpus": os.cpu_count(), "embedding": a.embedding}
+    from app.config import get_settings
+
+    env = {"cpus": os.cpu_count(), "embedding": a.embedding,
+           "ocr_workers": get_settings().ocr_workers or min(4, os.cpu_count() or 1)}
     Path(a.report).write_text(render(results, s, env))
     Path(a.json).write_text(json.dumps({"summary": s, "env": env, **results}, indent=2, default=str))
     print(f"success {pct(s['success_rate'])}, failure {pct(s['failure_rate'])}; wrote {a.report}")

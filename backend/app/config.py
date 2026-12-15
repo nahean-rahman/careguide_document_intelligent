@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     # Per file. Large enough for ~1,000-page PDFs; uploads are streamed to disk, never held in memory.
     max_upload_mb: int = 300
+    # pages OCR'd at once within one PDF (each runs poppler + Tesseract as separate processes);
+    # 0 = one per CPU, up to 4. Set 1 on very small hosts.
+    ocr_workers: int = 0
+    # upload requests allowed per client per minute (0 = no limit); a batch of files is one request
+    upload_rate_per_minute: int = 0
 
     # Duplicate detection threshold on the fuzzy score (0..1).
     duplicate_threshold: float = 0.85

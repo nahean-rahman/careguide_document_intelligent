@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import hashlib
+import threading
+import time
+from collections import defaultdict, deque
 import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -64,10 +67,33 @@ async def _receive(f: UploadFile, limit: int, dest_dir: Path) -> tuple[Path, str
     return tmp, digest.hexdigest(), size, head[:8]
 
 
+_recent: dict[str, deque] = defaultdict(deque)
+_recent_lock = threading.Lock()
+
+
+def upload_rate_limit(request: Request) -> None:
+    """A per-client sliding window over upload requests (UPLOAD_RATE_PER_MINUTE), so one visitor
+    cannot flood a shared deployment. Behind a proxy the client is the first X-Forwarded-For hop."""
+    limit = get_settings().upload_rate_per_minute
+    if not limit:
+        return
+    fwd = request.headers.get("x-forwarded-for", "")
+    client = fwd.split(",")[0].strip() or (request.client.host if request.client else "?")
+    now = time.monotonic()
+    with _recent_lock:
+        q = _recent[client]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= limit:
+            raise HTTPException(429, f"Too many uploads: at most {limit} a minute. Please wait a moment.",
+                                headers={"Retry-After": str(int(60 - (now - q[0])) + 1)})
+        q.append(now)
+
+
 @router.post("/documents", response_model=list[UploadResult], status_code=202)
 async def upload_documents(files: list[UploadFile] = File(...),
                            role: str = Form(DocumentRole.INVOICE, pattern="^(invoice|reference)$"),
-                           db: Session = Depends(get_db)):
+                           db: Session = Depends(get_db), _limit: None = Depends(upload_rate_limit)):
     """Upload one or more files. Each is stored and queued; returns document + job ids immediately.
 
     role=invoice (default): invoices to process. role=reference: records to cross-verify invoices
@@ -192,8 +218,27 @@ def get_document_file(document_id: uuid.UUID, db: Session = Depends(get_db)):
     doc = _get_doc(db, document_id)
     if not storage.ensure_local_file(db, doc):
         raise HTTPException(404, "Stored file is missing")
-    return FileResponse(doc.storage_path, media_type=doc.content_type or "application/octet-stream",
-                        filename=doc.filename, content_disposition_type="inline")
+    media_type, disposition = served_type(doc)
+    return FileResponse(doc.storage_path, media_type=media_type, filename=doc.filename,
+                        content_disposition_type=disposition)
+
+
+INLINE_IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+                 ".bmp": "image/bmp", ".tif": "image/tiff", ".tiff": "image/tiff"}
+DOWNLOADS = {"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "csv": "text/csv"}
+
+
+def served_type(doc: Document) -> tuple[str, str]:
+    """(media type, inline|attachment) from what the file was detected as. The Content-Type the
+    uploader sent is never echoed back: an HTML page uploaded as "invoice.pdf" with type text/html
+    would otherwise run as a page on the app's own origin."""
+    if doc.file_type == "pdf":
+        return "application/pdf", "inline"
+    if doc.file_type == "image" and Path(doc.filename).suffix.lower() in INLINE_IMAGES:
+        return INLINE_IMAGES[Path(doc.filename).suffix.lower()], "inline"
+    if doc.file_type in DOWNLOADS:
+        return DOWNLOADS[doc.file_type], "attachment"
+    return "application/octet-stream", "attachment"
 
 
 @router.get("/documents/{document_id}/preview")

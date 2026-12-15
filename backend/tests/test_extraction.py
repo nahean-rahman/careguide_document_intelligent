@@ -108,3 +108,31 @@ def test_unsupported_type():
 
     with pytest.raises(UnsupportedFileType):
         detect_file_type("notes.docx")
+
+
+def test_parallel_ocr_keeps_page_order_and_text(tmp_dir, monkeypatch):
+    """Scanned pages are OCR'd several at a time; the result must equal one-at-a-time OCR."""
+    import random
+
+    from pdf2image import convert_from_path
+
+    from app.config import get_settings
+    from app.ingestion.parsers import parse_pdf
+    from eval import generate_samples as gs
+
+    rng = random.Random(5)
+    pages = []
+    for i, t in enumerate(["classic", "modern", "minimal"]):
+        gs.PDF_TEMPLATES[t](gs.random_invoice(rng), tmp_dir / f"p{i}.pdf")
+        pages.append(convert_from_path(str(tmp_dir / f"p{i}.pdf"), dpi=150)[0].convert("L"))
+    scanned = tmp_dir / "scanned3.pdf"
+    pages[0].save(scanned, "PDF", resolution=150, save_all=True, append_images=pages[1:])
+
+    seen = []
+    monkeypatch.setattr(get_settings(), "ocr_workers", 1)
+    one = parse_pdf(scanned)
+    monkeypatch.setattr(get_settings(), "ocr_workers", 3)
+    many = parse_pdf(scanned, progress=lambda d, n: seen.append((d, n)))
+    assert one.method == many.method == "ocr" and many.ocr_pages == [0, 1, 2]
+    assert many.page_texts == one.page_texts and all(t.strip() for t in many.page_texts)
+    assert seen[-1] == (3, 3)

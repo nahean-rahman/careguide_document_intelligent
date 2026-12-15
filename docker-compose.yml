@@ -12,6 +12,9 @@ x-backend-env: &backend-env
   ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
   OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
   OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-300}
+  OCR_WORKERS: ${OCR_WORKERS:-0}
+  UPLOAD_RATE_PER_MINUTE: ${UPLOAD_RATE_PER_MINUTE:-0}
   CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
 
 services:

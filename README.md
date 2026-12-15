@@ -1,5 +1,7 @@
 # CareGuide Document Intelligence
 
+[![CI](https://github.com/nahean-rahman/careguide_document_intelligent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nahean-rahman/careguide_document_intelligent/actions/workflows/ci.yml)
+
 An AI-powered document intelligence system for invoices (Care Guide AI Engineer assessment, Task 1.3).
 Upload invoices as **text PDFs, scanned PDFs, photos/images, Excel or CSV**; a background worker parses them,
 extracts the invoice fields and line items into **structured JSON**, **validates the arithmetic**, **detects
@@ -20,8 +22,32 @@ provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_AP
 | Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
 | Measured results | [`docs/EVALUATION.md`](docs/EVALUATION.md): accuracy on 68 labelled invoices (field-level precision/recall, line items, validation, duplicates), plus end-to-end processing time per document and per page, document success and failure rates, a 1,000-page PDF and cross verification |
 | Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
+| Security | [`docs/SECURITY.md`](docs/SECURITY.md): controls in place, what was tested, what to add before real data |
 | AI prompts used | [`docs/PROMPTS.md`](docs/PROMPTS.md) |
 | API reference | `http://localhost:8000/docs` (OpenAPI) and the table below |
+
+## The brief, point by point
+
+| Task 1.3 asks for | Where it is | Measured / tested |
+|---|---|---|
+| Ingest PDFs (text and scanned), images, Excel, CSV | `ingestion/parsers.py`; upload returns a job id, a background worker processes it | 74 of 74 real-format files processed, 0 failures ([benchmark](docs/EVALUATION.md#end-to-end-benchmark-speed-success-and-failure-rates)) |
+| PDFs of about 1,000 pages | page-by-page reading with progress, split into one document per invoice (`ingestion/segment.py`) | 1,000-page PDF (500 invoices) split exactly right; all 500 extracted in 42 s; +20 MB memory |
+| Extract structured JSON (vendor, number, dates, amounts, line items) | `extraction/`, `GET /api/documents/{id}/json` | header fields ~99% precision and recall, line items 94–98% on 68 labelled invoices ([report](docs/EVALUATION.md)) |
+| Validate (totals, required fields, dates, currency) | `validation.py`; errors send the invoice to *Needs review* | validation recall 100% on both sets |
+| Detect duplicates | `duplicates.py`: same file, or fuzzy vendor + number + total + date across formats | 6 of 6 duplicates found, 0 false alarms |
+| Cross verification: PDF vs PDF, PDF vs Excel/CSV | `crossverify.py`: statements, POs, exports and ledgers; ledger reconciled row by row | 4 of 4 expected outcomes, including the exact fields that differ |
+| Search | Postgres full-text + pgvector semantic search, hybrid ranking | `test_api.py`, smoke test |
+| Review UI with corrections and history | Next.js app: side-by-side original, editable fields, audit trail | Playwright smoke test in CI |
+| Report accuracy, processing time, success and failure rates | `python -m eval.evaluate`, `python -m eval.benchmark` | [`docs/EVALUATION.md`](docs/EVALUATION.md) |
+| Performance, scalability, reliability | background jobs (RQ, `--scale worker=N`), pages OCR'd in parallel, streamed uploads, flat memory | median 0.08 s per document, scanned page ~0.2 s |
+| Security | upload type and size checks, safe file serving, security headers, rate limit, no secrets in the repo | `test_security.py`, [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Tests, CI, Docker | pytest (102 tests), Playwright, GitHub Actions, `docker compose up` | CI green on `main` |
+
+| Documents and checks | Cross verification against a supplier statement and the ledger |
+|---|---|
+| ![Document list](docs/images/documents.png) | ![Cross verification](docs/images/cross-verification.png) |
+| **Ledger reconciliation** | **Reviewing and correcting an invoice** |
+| ![Ledger reconciliation](docs/images/ledger-reconciliation.png) | ![Review](docs/images/review.png) |
 
 ## Quick start
 
@@ -207,8 +233,8 @@ cd ../frontend && npm ci && npm run dev  # http://localhost:3000
 
 ```bash
 cd backend
-python -m pytest -q                       # 96 tests: parsing (all formats incl. OCR), extraction, normalisation,
-                                          # validation, duplicates, cross verification, bundle splitting, LLM merge/fallback, API (needs a Postgres test DB:
+python -m pytest -q                       # 102 tests: parsing (all formats incl. OCR), extraction, normalisation,
+                                          # validation, duplicates, cross verification, bundle splitting, parallel OCR, security, LLM merge/fallback, API (needs a Postgres test DB:
                                           # DATABASE_URL=...careguide_test)
 python -m eval.generate_samples           # regenerate samples/ (seeded, deterministic)
 python -m eval.generate_crosscheck        # regenerate samples/crosscheck/ (references, ledger, bundle)
@@ -242,9 +268,9 @@ End to end through the API, job pipeline and database (`python -m eval.benchmark
 |---|---|
 | Document success rate / failure rate (74 real-format files) | **100% / 0%** (14 routed to Needs review, 12 of them the set's deliberately broken invoices and duplicates) |
 | Unreadable files (corrupt, blank, empty, unsupported) | 7 of 7 handled cleanly: refused at upload or marked Failed / Needs review with the reason |
-| Processing time per document | median 0.13 s, p95 2.6 s (text PDF 0.11 s, scanned PDF 2.4 s, photo 1.1 s, Excel/CSV ~0.1 s) |
-| 1,000-page PDF (500 invoices) | read + split in **~10 s (~100 pages/s)**, all 500 invoices extracted in ~67 s end to end; split exactly right; +20 MB memory |
-| Scanned pages | ~1.2 s of OCR per page |
+| Processing time per document | median 0.08 s, p95 1.9 s (text PDF 0.08 s, scanned PDF 1.8 s, photo 0.8 s, Excel/CSV ~0.06 s) |
+| 1,000-page PDF (500 invoices) | read + split in **~7 s (~150 pages/s)**, all 500 invoices extracted in ~42 s end to end; split exactly right; +20 MB memory |
+| Scanned pages | ~0.2 s per page in a long scanned PDF (4 pages OCR'd at once, `OCR_WORKERS`) |
 | Cross verification (statement PDF, CSV export, Excel ledger) | 4 of 4 expected outcomes, including the exact fields that differ |
 
 Remaining extraction errors are OCR misreads on noisy scans (e.g. a quantity "1" read as "BE"), which validation then flags for
@@ -287,12 +313,12 @@ docker-compose.yml  .env.example
 ## Limitations / next steps
 
 - Evaluation data is synthetic (see the report). Next step: label a sample of real invoices.
-- OCR of one scanned file runs page after page in one job (~1.2 s per page, so ~20 minutes for 1,000 scanned
-  pages); the invoices it is split into are processed in parallel by as many workers as you run. Parallel OCR
-  within a file is the next step.
+- A 1,000-page scanned PDF takes about 4 minutes to read on 4 vCPU (pages are OCR'd 4 at a time within one
+  job); spreading one file's pages over several machines would need page-range jobs.
 - Splitting long PDFs relies on an invoice number at the top of each invoice's first page; a batch of
   invoices without numbers stays one document.
 - Cross verification pairs records by invoice number; a purchase order that carries only a PO number (no
   invoice number) is not paired yet. Matching on PO number is a small extension of `invoice_key`.
-- No authentication; the reviewer name is free text. Add auth + roles before real use.
+- No authentication; the reviewer name is free text. Add single sign-on and roles before real use (see
+  [`docs/SECURITY.md`](docs/SECURITY.md)).
 - Corrections could be fed back as few-shot examples for the LLM pass, or to learn vendor-specific templates.

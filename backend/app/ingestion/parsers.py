@@ -10,8 +10,14 @@ from __future__ import annotations
 
 import io
 import logging
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
+
+# Tesseract's own OpenMP threads gain nothing on invoice pages, and several Tesseract processes
+# each starting one thread per CPU swamp the machine (8 pages: 2.7 s with 4 single-threaded
+# workers, minutes with 4 multi-threaded ones). Pages are parallelised by parse_pdf instead.
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
 logger = logging.getLogger(__name__)
 
@@ -76,9 +82,28 @@ def parse_pdf(path: Path, first_page: int | None = None, last_page: int | None =
     long the file is. `progress(pages_done, pages_total)` is called as pages are read."""
     import pdfplumber
 
+    from collections import deque
+    from concurrent.futures import ThreadPoolExecutor
+
     texts: list[str] = []
     ocr_pages: list[int] = []
-    with pdfplumber.open(str(path)) as pdf:
+    from ..config import get_settings
+
+    workers = get_settings().ocr_workers or min(4, os.cpu_count() or 1)
+    pending: deque = deque()  # (index in texts, future) of pages being OCR'd
+    reported = 0
+
+    def settle(keep: int) -> None:
+        nonlocal reported
+        while len(pending) > keep:
+            i, fut = pending.popleft()
+            texts[i] = _clean(fut.result())
+        done = len(texts) - len(pending)
+        if progress and (done == n or done - reported >= 10):
+            progress(done, n)
+            reported = done
+
+    with pdfplumber.open(str(path)) as pdf, ThreadPoolExecutor(workers) as pool:
         total_pages = len(pdf.pages)
         lo = max(1, first_page or 1)
         hi = min(total_pages, last_page or total_pages)
@@ -86,13 +111,18 @@ def parse_pdf(path: Path, first_page: int | None = None, last_page: int | None =
         for k, pno in enumerate(range(lo, hi + 1)):
             page = pdf.pages[pno - 1]
             t = layout_text(page)
-            if len(t.strip()) < MIN_CHARS_PER_PAGE:
-                t = _ocr_pdf_page(path, pno - 1)
-                ocr_pages.append(k)
-            texts.append(_clean(t))
             page.close()  # drop pdfplumber's per-page caches (layout objects, images)
-            if progress and (k + 1 == n or (k + 1) % 10 == 0):
-                progress(k + 1, n)
+            if len(t.strip()) < MIN_CHARS_PER_PAGE:
+                # Rasterising and Tesseract run as separate processes, so pages OCR in parallel;
+                # at most `workers` pages are in flight, which keeps memory flat.
+                ocr_pages.append(k)
+                texts.append("")
+                pending.append((k, pool.submit(_ocr_pdf_page, path, pno - 1)))
+                settle(workers - 1)
+            else:
+                texts.append(_clean(t))
+                settle(workers)
+        settle(0)
 
     if not ocr_pages:
         method = "pdf-text"
@@ -148,7 +178,8 @@ def _ocr_pdf_page(path: Path, index: int) -> str:
     from ..config import get_settings
 
     images = convert_from_path(
-        str(path), dpi=get_settings().ocr_dpi, first_page=index + 1, last_page=index + 1
+        str(path), dpi=get_settings().ocr_dpi, first_page=index + 1, last_page=index + 1,
+        grayscale=True,  # OCR works on greyscale anyway; a third of the memory per page in flight
     )
     return "\n".join(ocr_image(img) for img in images)
 
