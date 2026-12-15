@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,16 +12,20 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://careguide:careguide@localhost:5432/careguide"
     redis_url: str = "redis://localhost:6379/0"
     storage_dir: Path = Path("./storage")
+    # Also keep each upload in Postgres and restore it when the disk copy is gone (ephemeral disks).
+    store_files_in_db: bool = False
     # "rq" = enqueue on Redis and let the worker process it; "sync" = run inline
-    # (used by tests and for a no-Redis local run).
+    # (used by tests and for a no-Redis local run); "thread" = a background thread
+    # inside the API process (single-instance hosting without Redis).
     job_mode: str = "rq"
     queue_name: str = "documents"
 
-    # Embeddings: "sentence-transformers" (local all-MiniLM-L6-v2) or "hash"
+    # Embeddings: "sentence-transformers" (local all-MiniLM-L6-v2), "onnx" (same model via onnxruntime) or "hash"
     # (deterministic hashing trick, no model download; for tests/CI).
     embedding_backend: str = "sentence-transformers"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dim: int = 384
+    onnx_model_dir: Path = Path("./models/all-MiniLM-L6-v2-onnx")
 
     # Optional LLM refinement. "none" (default) uses heuristics only.
     # "ollama" calls a local Ollama server; "anthropic" calls the Claude API.
@@ -38,6 +43,16 @@ class Settings(BaseSettings):
 
     # Duplicate detection threshold on the fuzzy score (0..1).
     duplicate_threshold: float = 0.85
+
+
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        # Hosted Postgres providers hand out postgres:// or postgresql:// URLs; use the psycopg 3 driver.
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
 
 
 @lru_cache

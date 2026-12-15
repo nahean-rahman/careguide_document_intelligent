@@ -12,3 +12,4 @@ frontend/test-results/
 frontend/playwright-report/
 *.log
 dump.rdb
+backend/models/

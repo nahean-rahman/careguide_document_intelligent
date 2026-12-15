@@ -1,0 +1,22 @@
+# Small-footprint set for the hosted demo (Dockerfile.render): no torch, embeddings via onnxruntime.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+pgvector==0.3.6
+pydantic==2.10.4
+pydantic-settings==2.7.0
+redis==5.2.1
+rq==2.1.0
+pdfplumber==0.11.4
+pdf2image==1.17.0
+pytesseract==0.3.13
+Pillow==11.0.0
+pandas==2.2.3
+openpyxl==3.1.5
+python-dateutil==2.9.0.post0
+rapidfuzz==3.11.0
+httpx==0.28.1
+onnxruntime==1.20.1
+tokenizers==0.22.2

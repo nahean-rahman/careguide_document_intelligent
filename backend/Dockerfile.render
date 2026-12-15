@@ -1,0 +1,21 @@
+# API image for a small single-instance host (Render free web service, 512 MB).
+# Differences from ./Dockerfile: no torch (embeddings via onnxruntime, same model and vectors),
+# background jobs in an API thread instead of Redis + RQ, uploads also kept in Postgres
+# because the disk is wiped on every restart.
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      tesseract-ocr tesseract-ocr-eng poppler-utils fonts-dejavu-core curl \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements-render.txt ./
+RUN pip install -r requirements-render.txt
+ARG MODEL_URL=https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main
+RUN mkdir -p models/all-MiniLM-L6-v2-onnx \
+ && curl -fsSL -o models/all-MiniLM-L6-v2-onnx/model.onnx "$MODEL_URL/onnx/model.onnx" \
+ && curl -fsSL -o models/all-MiniLM-L6-v2-onnx/tokenizer.json "$MODEL_URL/tokenizer.json"
+COPY app ./app
+ENV EMBEDDING_BACKEND=onnx JOB_MODE=thread STORE_FILES_IN_DB=true STORAGE_DIR=/tmp/storage \
+    OMP_NUM_THREADS=1
+EXPOSE 10000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]

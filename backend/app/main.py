@@ -32,6 +32,12 @@ def create_app() -> FastAPI:
 
             # load the model in the background so the first search isn't slow
             threading.Thread(target=embed_text, args=("warm up",), daemon=True).start()
+        if s.job_mode == "thread":
+            from .jobs import resume_pending_thread_jobs
+
+            n = resume_pending_thread_jobs()
+            if n:
+                logging.getLogger(__name__).warning("resumed %d pending document(s)", n)
 
     return app
 

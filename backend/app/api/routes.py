@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import jobs, search
+from .. import jobs, search, storage
 from ..config import get_settings
 from ..db import get_db
 from ..extraction.normalize import parse_amount, parse_date
@@ -78,6 +78,8 @@ async def upload_documents(files: list[UploadFile] = File(...), db: Session = De
                        sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
                        storage_path=str(path.resolve()), status=DocumentStatus.QUEUED)
         db.add(doc)
+        db.flush()
+        storage.save_copy(db, doc, data)
         db.commit()
         job_id = jobs.enqueue_document(doc_id)
         db.refresh(doc)
@@ -114,7 +116,7 @@ def get_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.get("/documents/{document_id}/file")
 def get_document_file(document_id: uuid.UUID, db: Session = Depends(get_db)):
     doc = _get_doc(db, document_id)
-    if not Path(doc.storage_path).exists():
+    if not storage.ensure_local_file(db, doc):
         raise HTTPException(404, "Stored file is missing")
     return FileResponse(doc.storage_path, media_type=doc.content_type or "application/octet-stream",
                         filename=doc.filename, content_disposition_type="inline")
@@ -128,6 +130,8 @@ def get_document_preview(document_id: uuid.UUID, page: int = Query(1, ge=1), db:
         raise HTTPException(415, "Preview is only available for PDFs and images")
     cache = Path(doc.storage_path).with_name(f"{doc.id}_preview_p{page}.png")
     if not cache.exists():
+        if not storage.ensure_local_file(db, doc):
+            raise HTTPException(404, "Stored file is missing")
         try:
             _render_preview(doc, page, cache)
         except HTTPException:

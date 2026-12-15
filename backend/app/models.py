@@ -6,6 +6,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
+    LargeBinary,
     Computed,
     Date,
     DateTime,
@@ -63,6 +64,16 @@ class Document(Base):
         back_populates="document", uselist=False, cascade="all, delete-orphan",
         foreign_keys="Invoice.document_id",
     )
+
+
+class DocumentFile(Base):
+    """Optional copy of the uploaded bytes (STORE_FILES_IN_DB), for hosts without a persistent disk."""
+
+    __tablename__ = "document_files"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class Invoice(Base):

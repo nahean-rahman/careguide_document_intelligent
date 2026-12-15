@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import storage
 from .db import SessionLocal
 from .duplicates import Candidate, find_duplicate
 from .embeddings import embed_text
@@ -116,6 +117,7 @@ def process_document(document_id: str) -> dict:
         doc.status, doc.error = DocumentStatus.PROCESSING, None
         db.commit()
         try:
+            storage.ensure_local_file(db, doc)
             parsed = parse_file(doc.storage_path, doc.file_type)
             doc.raw_text, doc.parse_method, doc.page_count = parsed.text, parsed.method, parsed.page_count
             data = extract_invoice(parsed)
