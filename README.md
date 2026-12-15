@@ -13,6 +13,7 @@ provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_AP
 
 | | |
 |---|---|
+| **Live demo** | **https://careguide-document-intelligence.vercel.app** (web on Vercel, API on Render's free plan: the first request after 15 idle minutes takes about a minute while the API wakes up). API docs: https://careguide-api-6qfv.onrender.com/docs |
 | Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
 | Measured accuracy | [`docs/EVALUATION.md`](docs/EVALUATION.md): 68 labelled invoices, field-level precision/recall, line items, validation, duplicates |
 | Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
@@ -53,6 +54,23 @@ The LLM receives the document text plus the rule-based draft and returns correct
 ([prompts](docs/PROMPTS.md)). Its output is merged field by field and is **rejected if it makes the invoice
 less internally consistent** than the draft (fewer checks passing). Any provider error falls back to the
 rule-based result, so a bad key or a slow model never blocks processing.
+
+## Live demo hosting (free tiers)
+
+The live demo runs the web app on Vercel (`frontend/`, `NEXT_PUBLIC_API_URL` set to the API URL) and the API on a
+free Render web service built from [`backend/Dockerfile.render`](backend/Dockerfile.render), with Render's free
+Postgres (pgvector). A free instance has 512 MB of memory, so that image switches three settings:
+
+- `EMBEDDING_BACKEND=onnx`: the same all-MiniLM-L6-v2 model run with onnxruntime instead of torch. The vectors are
+  identical (cosine similarity 1.0 against sentence-transformers on the test texts).
+- `JOB_MODE=thread`: documents are processed by a background thread inside the API process instead of Redis + RQ;
+  documents left queued or half-processed are resumed when the API starts.
+- `STORE_FILES_IN_DB=true`: each upload is also stored in Postgres, because the instance's disk is wiped whenever it
+  sleeps; missing files are restored on first use.
+
+Tested locally capped at 512 MB: all 32 samples processed with a peak of 406 MB. Limits of the free demo: the API
+sleeps after 15 idle minutes, the free database expires after 30 days, and anyone with the link can upload or
+delete documents (there is no login).
 
 ## Hosted demo (one container)
 
