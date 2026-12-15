@@ -1,0 +1,1107 @@
+{
+  "summary": {
+    "documents": 74,
+    "succeeded": 74,
+    "failed": 0,
+    "success_rate": 1.0,
+    "failure_rate": 0.0,
+    "needs_review": 14,
+    "needs_review_expected": 12,
+    "flag_expected": 12,
+    "ms_per_doc": {
+      "n": 74,
+      "mean": 621.418918918919,
+      "p50": 122,
+      "p95": 2600,
+      "max": 2899
+    },
+    "ms_per_page": {
+      "n": 74,
+      "mean": 621.418918918919,
+      "p50": 122.0,
+      "p95": 2600.0,
+      "max": 2899.0
+    },
+    "by_format": {
+      "csv-export": {
+        "docs": 6,
+        "ms": {
+          "n": 6,
+          "mean": 96.16666666666667,
+          "p50": 96,
+          "p95": 110,
+          "max": 110
+        },
+        "failed": 0
+      },
+      "csv-form": {
+        "docs": 4,
+        "ms": {
+          "n": 4,
+          "mean": 83.0,
+          "p50": 83,
+          "p95": 93,
+          "max": 93
+        },
+        "failed": 0
+      },
+      "image": {
+        "docs": 13,
+        "ms": {
+          "n": 13,
+          "mean": 1071.5384615384614,
+          "p50": 1100,
+          "p95": 1314,
+          "max": 1460
+        },
+        "failed": 0
+      },
+      "pdf-text": {
+        "docs": 36,
+        "ms": {
+          "n": 36,
+          "mean": 114.27777777777777,
+          "p50": 114,
+          "p95": 151,
+          "max": 216
+        },
+        "failed": 0
+      },
+      "scan-pdf": {
+        "docs": 11,
+        "ms": {
+          "n": 11,
+          "mean": 2418.818181818182,
+          "p50": 2569,
+          "p95": 2899,
+          "max": 2899
+        },
+        "failed": 0
+      },
+      "xlsx": {
+        "docs": 4,
+        "ms": {
+          "n": 4,
+          "mean": 106.25,
+          "p50": 99,
+          "p95": 171,
+          "max": 171
+        },
+        "failed": 0
+      }
+    },
+    "failed_files": []
+  },
+  "env": {
+    "cpus": 4,
+    "embedding": "onnx"
+  },
+  "corpus": {
+    "rows": [
+      {
+        "file": "01_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 216,
+        "wall_s": 0.625,
+        "expect_flag": false
+      },
+      {
+        "file": "02_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 123,
+        "wall_s": 0.145,
+        "expect_flag": false
+      },
+      {
+        "file": "03_modern.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 125,
+        "wall_s": 0.144,
+        "expect_flag": false
+      },
+      {
+        "file": "04_modern.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 115,
+        "wall_s": 0.135,
+        "expect_flag": false
+      },
+      {
+        "file": "05_minimal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 96,
+        "wall_s": 0.115,
+        "expect_flag": false
+      },
+      {
+        "file": "06_minimal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 170,
+        "wall_s": 0.202,
+        "expect_flag": false
+      },
+      {
+        "file": "07_european.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 127,
+        "wall_s": 0.151,
+        "expect_flag": false
+      },
+      {
+        "file": "08_european.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 73,
+        "wall_s": 0.094,
+        "expect_flag": false
+      },
+      {
+        "file": "09_receipt.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 129,
+        "wall_s": 0.151,
+        "expect_flag": false
+      },
+      {
+        "file": "10_receipt.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 99,
+        "wall_s": 0.12,
+        "expect_flag": false
+      },
+      {
+        "file": "11_classic_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2899,
+        "wall_s": 2.924,
+        "expect_flag": false
+      },
+      {
+        "file": "12_modern_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2600,
+        "wall_s": 2.626,
+        "expect_flag": false
+      },
+      {
+        "file": "13_minimal_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2569,
+        "wall_s": 2.591,
+        "expect_flag": false
+      },
+      {
+        "file": "14_european_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2064,
+        "wall_s": 2.087,
+        "expect_flag": false
+      },
+      {
+        "file": "15_receipt_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2338,
+        "wall_s": 2.361,
+        "expect_flag": false
+      },
+      {
+        "file": "16_classic_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1036,
+        "wall_s": 1.056,
+        "expect_flag": false
+      },
+      {
+        "file": "17_modern_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1269,
+        "wall_s": 1.285,
+        "expect_flag": false
+      },
+      {
+        "file": "18_minimal_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 729,
+        "wall_s": 0.748,
+        "expect_flag": false
+      },
+      {
+        "file": "19_european_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 898,
+        "wall_s": 0.915,
+        "expect_flag": false
+      },
+      {
+        "file": "20_receipt_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1154,
+        "wall_s": 1.173,
+        "expect_flag": false
+      },
+      {
+        "file": "21_xlsx.xlsx",
+        "format": "xlsx",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 171,
+        "wall_s": 0.193,
+        "expect_flag": false
+      },
+      {
+        "file": "22_xlsx.xlsx",
+        "format": "xlsx",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 87,
+        "wall_s": 0.11,
+        "expect_flag": false
+      },
+      {
+        "file": "23_csv-export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 102,
+        "wall_s": 0.122,
+        "expect_flag": false
+      },
+      {
+        "file": "24_csv-export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 99,
+        "wall_s": 0.122,
+        "expect_flag": false
+      },
+      {
+        "file": "25_csv-form.csv",
+        "format": "csv-form",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 73,
+        "wall_s": 0.089,
+        "expect_flag": false
+      },
+      {
+        "file": "26_csv-form.csv",
+        "format": "csv-form",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 83,
+        "wall_s": 0.1,
+        "expect_flag": false
+      },
+      {
+        "file": "27_classic_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 88,
+        "wall_s": 0.107,
+        "expect_flag": true
+      },
+      {
+        "file": "28_modern_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 118,
+        "wall_s": 0.146,
+        "expect_flag": true
+      },
+      {
+        "file": "29_minimal_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 94,
+        "wall_s": 0.118,
+        "expect_flag": true
+      },
+      {
+        "file": "30_dup_exact_copy.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 151,
+        "wall_s": 0.174,
+        "expect_flag": true
+      },
+      {
+        "file": "31_dup_rescan.png",
+        "format": "image",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 1042,
+        "wall_s": 1.077,
+        "expect_flag": true
+      },
+      {
+        "file": "32_dup_export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 110,
+        "wall_s": 0.133,
+        "expect_flag": true
+      },
+      {
+        "file": "H01_stacked.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 122,
+        "wall_s": 0.147,
+        "expect_flag": false
+      },
+      {
+        "file": "H02_stacked.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 109,
+        "wall_s": 0.126,
+        "expect_flag": false
+      },
+      {
+        "file": "H03_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 100,
+        "wall_s": 0.124,
+        "expect_flag": false
+      },
+      {
+        "file": "H04_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 124,
+        "wall_s": 0.151,
+        "expect_flag": false
+      },
+      {
+        "file": "H05_modern.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 110,
+        "wall_s": 0.137,
+        "expect_flag": false
+      },
+      {
+        "file": "H06_modern.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 122,
+        "wall_s": 0.146,
+        "expect_flag": false
+      },
+      {
+        "file": "H07_minimal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 126,
+        "wall_s": 0.149,
+        "expect_flag": false
+      },
+      {
+        "file": "H08_minimal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 86,
+        "wall_s": 0.121,
+        "expect_flag": false
+      },
+      {
+        "file": "H09_european.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 80,
+        "wall_s": 0.098,
+        "expect_flag": false
+      },
+      {
+        "file": "H10_european.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 97,
+        "wall_s": 0.12,
+        "expect_flag": false
+      },
+      {
+        "file": "H11_receipt.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 94,
+        "wall_s": 0.115,
+        "expect_flag": false
+      },
+      {
+        "file": "H12_receipt.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 94,
+        "wall_s": 0.119,
+        "expect_flag": false
+      },
+      {
+        "file": "H13_stacked_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2192,
+        "wall_s": 2.221,
+        "expect_flag": false
+      },
+      {
+        "file": "H14_classic_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2845,
+        "wall_s": 2.877,
+        "expect_flag": false
+      },
+      {
+        "file": "H15_modern_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2676,
+        "wall_s": 2.697,
+        "expect_flag": false
+      },
+      {
+        "file": "H16_minimal_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 2653,
+        "wall_s": 2.676,
+        "expect_flag": false
+      },
+      {
+        "file": "H17_european_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 2234,
+        "wall_s": 2.255,
+        "expect_flag": false
+      },
+      {
+        "file": "H18_receipt_scanned.pdf",
+        "format": "scan-pdf",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 1537,
+        "wall_s": 1.563,
+        "expect_flag": false
+      },
+      {
+        "file": "H19_stacked_photo.png",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 859,
+        "wall_s": 0.885,
+        "expect_flag": false
+      },
+      {
+        "file": "H20_classic_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1222,
+        "wall_s": 1.24,
+        "expect_flag": false
+      },
+      {
+        "file": "H21_modern_photo.png",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1128,
+        "wall_s": 1.163,
+        "expect_flag": false
+      },
+      {
+        "file": "H22_minimal_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1100,
+        "wall_s": 1.118,
+        "expect_flag": false
+      },
+      {
+        "file": "H23_european_photo.png",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 719,
+        "wall_s": 0.746,
+        "expect_flag": false
+      },
+      {
+        "file": "H24_receipt_photo.jpg",
+        "format": "image",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 1314,
+        "wall_s": 1.331,
+        "expect_flag": false
+      },
+      {
+        "file": "H25_xlsx.xlsx",
+        "format": "xlsx",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 68,
+        "wall_s": 0.089,
+        "expect_flag": false
+      },
+      {
+        "file": "H26_xlsx.xlsx",
+        "format": "xlsx",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 99,
+        "wall_s": 0.118,
+        "expect_flag": false
+      },
+      {
+        "file": "H27_csv-export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 95,
+        "wall_s": 0.113,
+        "expect_flag": false
+      },
+      {
+        "file": "H28_csv-export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 96,
+        "wall_s": 0.121,
+        "expect_flag": false
+      },
+      {
+        "file": "H29_csv-form.csv",
+        "format": "csv-form",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 93,
+        "wall_s": 0.12,
+        "expect_flag": false
+      },
+      {
+        "file": "H30_csv-form.csv",
+        "format": "csv-form",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 83,
+        "wall_s": 0.106,
+        "expect_flag": false
+      },
+      {
+        "file": "H31_stacked_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 114,
+        "wall_s": 0.135,
+        "expect_flag": true
+      },
+      {
+        "file": "H32_classic_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 149,
+        "wall_s": 0.172,
+        "expect_flag": true
+      },
+      {
+        "file": "H33_modern_badtotal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 95,
+        "wall_s": 0.121,
+        "expect_flag": true
+      },
+      {
+        "file": "H34_dup_exact_copy.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 132,
+        "wall_s": 0.164,
+        "expect_flag": true
+      },
+      {
+        "file": "H35_dup_rescan.png",
+        "format": "image",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 1460,
+        "wall_s": 1.488,
+        "expect_flag": true
+      },
+      {
+        "file": "H36_dup_export.csv",
+        "format": "csv-export",
+        "http": 202,
+        "status": "needs_review",
+        "error": null,
+        "pages": 1,
+        "ms": 75,
+        "wall_s": 0.099,
+        "expect_flag": true
+      },
+      {
+        "file": "invoice_1_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 91,
+        "wall_s": 0.114,
+        "expect_flag": false
+      },
+      {
+        "file": "invoice_2_modern.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 116,
+        "wall_s": 0.136,
+        "expect_flag": false
+      },
+      {
+        "file": "invoice_3_minimal.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 149,
+        "wall_s": 0.175,
+        "expect_flag": false
+      },
+      {
+        "file": "invoice_4_european.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 78,
+        "wall_s": 0.095,
+        "expect_flag": false
+      },
+      {
+        "file": "invoice_5_receipt.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 102,
+        "wall_s": 0.122,
+        "expect_flag": false
+      },
+      {
+        "file": "invoice_6_classic.pdf",
+        "format": "pdf-text",
+        "http": 202,
+        "status": "processed",
+        "error": null,
+        "pages": 1,
+        "ms": 100,
+        "wall_s": 0.122,
+        "expect_flag": false
+      }
+    ],
+    "phase_s": 49.2,
+    "peak_rss_mb": 444.4
+  },
+  "failures": {
+    "rows": [
+      {
+        "file": "truncated.pdf",
+        "what": "PDF cut off a third of the way through",
+        "http": 202,
+        "status": "failed",
+        "message": "The file could not be opened as a PDF. It may be corrupt, password-protected or mislabelled.",
+        "issues": []
+      },
+      {
+        "file": "not_really.pdf",
+        "what": "PDF header, random body",
+        "http": 202,
+        "status": "failed",
+        "message": "The file could not be opened as a PDF. It may be corrupt, password-protected or mislabelled.",
+        "issues": []
+      },
+      {
+        "file": "noise.png",
+        "what": "PNG header, random body",
+        "http": 202,
+        "status": "failed",
+        "message": "The file could not be opened as an image. It may be corrupt, password-protected or mislabelled.",
+        "issues": []
+      },
+      {
+        "file": "blank.png",
+        "what": "a blank white image (no text)",
+        "http": 202,
+        "status": "needs_review",
+        "message": "",
+        "issues": [
+          "missing_field",
+          "missing_field",
+          "missing_field",
+          "missing_field",
+          "no_line_items",
+          "missing_currency"
+        ]
+      },
+      {
+        "file": "empty.csv",
+        "what": "empty file",
+        "http": 400,
+        "status": "rejected at upload",
+        "message": "empty.csv is empty",
+        "issues": []
+      },
+      {
+        "file": "one_cell.xlsx",
+        "what": "spreadsheet with one word in it",
+        "http": 202,
+        "status": "needs_review",
+        "message": "",
+        "issues": [
+          "missing_field",
+          "missing_field",
+          "missing_field",
+          "no_line_items",
+          "missing_currency"
+        ]
+      },
+      {
+        "file": "notes.docx",
+        "what": "unsupported type",
+        "http": 415,
+        "status": "rejected at upload",
+        "message": "Unsupported file type: notes.docx",
+        "issues": []
+      }
+    ],
+    "api_healthy_after": true,
+    "phase_s": 1.3,
+    "peak_rss_mb": 331.8
+  },
+  "crosscheck": {
+    "rows": [
+      {
+        "check": "invoice 1 vs statement_1.pdf",
+        "expected": "match",
+        "expected_diff": [],
+        "got": "match",
+        "got_diff": [],
+        "ok": true
+      },
+      {
+        "check": "invoice 2 vs statement_2.pdf",
+        "expected": "mismatch",
+        "expected_diff": [
+          "subtotal",
+          "tax",
+          "total",
+          "line_items"
+        ],
+        "got": "mismatch",
+        "got_diff": [
+          "line_items",
+          "subtotal",
+          "tax",
+          "total"
+        ],
+        "ok": true
+      },
+      {
+        "check": "invoice 4 vs export_4.csv",
+        "expected": "match",
+        "expected_diff": [],
+        "got": "match",
+        "got_diff": [],
+        "ok": true
+      },
+      {
+        "check": "reconcile ledger.xlsx",
+        "expected": {
+          "matched": 3,
+          "mismatch": 1,
+          "missing": 1,
+          "not_in_ledger": 2
+        },
+        "got": {
+          "matched": 3,
+          "mismatch": 1,
+          "missing": 1,
+          "not_in_ledger": 2
+        },
+        "ok": true
+      }
+    ],
+    "phase_s": 2.4,
+    "peak_rss_mb": 319.4
+  },
+  "large": {
+    "file": "bundle_1000_pages.pdf",
+    "size_mb": 0.87,
+    "pages": 1000,
+    "http": 202,
+    "status": "split",
+    "invoices_expected": 500,
+    "invoices_found": 500,
+    "split_exact": true,
+    "invoice_numbers_correct": 500,
+    "parse_and_split_s": 9.574,
+    "children_total_s": 53.204,
+    "child_ms": {
+      "n": 500,
+      "mean": 106.408,
+      "p50": 103,
+      "p95": 139,
+      "max": 225
+    },
+    "end_to_end_s": 70.6,
+    "child_statuses": {
+      "processed": 447,
+      "needs_review": 53
+    },
+    "peak_rss_mb": 322.3,
+    "rss_before_mb": 301.9,
+    "phase_s": 76.4
+  },
+  "scanned": {
+    "file": "scanned_bundle.pdf",
+    "size_mb": 0.76,
+    "pages": 13,
+    "http": 202,
+    "status": "split",
+    "invoices_expected": 10,
+    "invoices_found": 10,
+    "split_exact": true,
+    "invoice_numbers_correct": 10,
+    "parse_and_split_s": 15.596,
+    "children_total_s": 0.961,
+    "child_ms": {
+      "n": 10,
+      "mean": 96.1,
+      "p50": 87,
+      "p95": 152,
+      "max": 152
+    },
+    "end_to_end_s": 16.9,
+    "child_statuses": {
+      "processed": 8,
+      "needs_review": 2
+    },
+    "peak_rss_mb": 393.8,
+    "rss_before_mb": 301.9,
+    "phase_s": 17.0
+  }
+}

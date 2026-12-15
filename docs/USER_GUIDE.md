@@ -9,6 +9,11 @@ CSV. The system pulls out the vendor, invoice number, dates, amounts and line it
 add up. It warns you if the same invoice has already been uploaded, and makes every invoice searchable. A
 person then reviews what was extracted, fixes anything that is wrong and approves it. Every change is recorded.
 
+It also **cross-verifies** invoices against the records you already hold: a purchase order or supplier
+statement (PDF), an accounting export (CSV/Excel) or your payables ledger (Excel). Totals, tax, dates and line
+items that disagree are flagged, and a ledger is reconciled row by row (missing invoices, wrong amounts,
+invoices not booked). Long PDFs holding many invoices (up to about 1,000 pages) are split into one invoice each.
+
 ## Using it, step by step
 
 ### 1. Upload invoices
@@ -16,7 +21,11 @@ On the **Documents** page, drop files onto the upload box or click **choose file
 files at once.
 
 - Accepted formats: PDF (text or scanned), PNG, JPG, TIFF, BMP, WebP, Excel (.xlsx, .xls), CSV and TSV.
-- Maximum size: 25 MB per file.
+- One PDF may hold many invoices (a month's batch, up to about 1,000 pages). It is read page by page, the list
+  shows progress ("page 340 of 1000"), and it is split into one document per invoice (see step 6).
+- Maximum size: 300 MB per file when you run it yourself; the free live demo accepts up to 50 MB.
+- The toggle above the upload box says what you are uploading: **Invoices** (the default) or **Reference
+  records**, the documents to check invoices against (see step 6).
 - The upload is rejected if any file in it is unsupported, and nothing is stored. You see which file was the problem.
 
 ### 2. Watch them being processed
@@ -29,10 +38,12 @@ the image (OCR). Each document ends in one of these states:
 | **Processed** | Extracted and every check passed | Optional: open it and approve it |
 | **Needs review** | A check failed, or it may be a duplicate | Open it and fix or decide |
 | **Reviewed** | A person has checked and approved it | Nothing |
+| **Split into invoices** | A PDF holding several invoices; each one is now its own document | Open it to see the parts |
 | **Failed** | The file could not be read (corrupt, password-protected, or not what its name says) | Upload a better copy |
 
-Use the filter buttons above the list (All, Needs review, Processed, Reviewed, In progress, Failed) to work
-through a queue.
+Use the filter buttons above the list (All, Needs review, Processed, Reviewed, In progress, Failed,
+Cross-check mismatch, Reference records) to work through a queue. Tags under a file name say what it is:
+**Reference**, **Ledger**, **Bundle · 8 invoices**, or **pp. 3–4 of a bundle** for one invoice taken from a long PDF.
 
 ### 3. Review an invoice
 Click a file name. The original document is on the left; you can switch to **Extracted text** to see what the
@@ -65,7 +76,37 @@ the original; only later copies are flagged.
 - If it is a separate invoice that only looks similar, click **mark it as not a duplicate** in the banner. That
   decision is recorded in the history and survives a re-run of extraction.
 
-### 6. Search
+### 6. Cross verification and long PDFs
+**Checking invoices against your records.** Switch the upload toggle to **Reference records** and upload what
+you want invoices checked against:
+
+| Reference | Example | What is compared |
+|---|---|---|
+| Supplier statement or purchase order (PDF, scan) | the vendor's copy of an invoice | vendor, dates, currency, subtotal, tax, total and every line item |
+| Accounting export (CSV, Excel) | one row per invoice line | the same, line by line |
+| Ledger (Excel, CSV with one row per invoice) | the accounts payable list | invoice number, vendor, date, currency and amount per row |
+
+Records are paired with invoices by invoice number (ignoring dashes, spaces and case), and only when the
+vendor agrees. Order does not matter: references can be uploaded before or after the invoices, and everything
+is re-checked whenever either side is uploaded, corrected or deleted.
+
+- On an invoice, the **Cross verification** box lists each record it was checked against, **Matches** or
+  **Doesn't match**, and every difference side by side (for example "total 97,364.54 here, 97,430.54 on
+  statement_2.pdf", or "'Home nursing visit': unit price 54.14 vs 59.14"). A different amount, tax or total
+  puts the invoice in **Needs review**.
+- Opening a **ledger** shows the reconciliation: how many rows match, which rows have a different amount (with
+  the invoice they point to), which rows have **no invoice uploaded**, and which uploaded invoices are **not in
+  the ledger**.
+- Reference records are not counted as invoices: they are never flagged as duplicates of the invoices they
+  confirm.
+
+**Long PDFs.** A PDF with several invoices is split wherever the invoice number changes. Pages without an
+invoice number (terms and conditions, a second page of line items) stay with the invoice before them. The
+original file shows **Split into invoices** and a table of the parts with their page ranges; each part is
+extracted, checked and reviewed like any other invoice, and its preview shows only its own pages. Deleting the
+original deletes its parts.
+
+### 7. Search
 Open **Search** and type what you're looking for: a vendor, an invoice number, a service, an amount.
 
 - **Hybrid** (the default) combines both methods below, and is the one to use day to day.
@@ -75,19 +116,23 @@ Open **Search** and type what you're looking for: a vendor, an invoice number, a
 
 Matching words are highlighted. Click a result to open it.
 
-### 7. Get the data out
+### 8. Get the data out
 - **View JSON** on any invoice shows the structured result: fields, line items, confidence, check results,
   duplicate information and source. This is the format other systems (accounting, payments) would consume.
 - Every action in the app is also available through the REST API. The interactive API documentation is at
   https://careguide-api-6qfv.onrender.com/docs. Upload with `POST /api/documents`, get results from
-  `GET /api/documents/{id}/json`, search with `GET /api/search?q=...`.
+  `GET /api/documents/{id}/json`, search with `GET /api/search?q=...`. Upload reference records with the
+  extra form field `role=reference`; a ledger's reconciliation is at `GET /api/documents/{id}/reconciliation`.
 
 ## Suggested way for a team to use it
 
 1. Upload the day's invoices in one batch.
-2. Filter by **Needs review** and work down the list: fix what was misread, settle duplicates.
-3. Optionally spot-check **Processed** invoices, and approve them so they move to **Reviewed**.
-4. Use **Search** to answer questions such as "what did we pay Sunrise Physio last month" or "any invoices for
+2. Upload the matching purchase orders or statements, and the current ledger export, as **Reference records**.
+3. Filter by **Needs review** and work down the list: fix what was misread, settle duplicates, and chase
+   invoices that disagree with the supplier's statement or the ledger.
+4. Open the ledger to see rows with no invoice yet and invoices nobody booked.
+5. Optionally spot-check **Processed** invoices, and approve them so they move to **Reviewed**.
+6. Use **Search** to answer questions such as "what did we pay Sunrise Physio last month" or "any invoices for
    wheelchair rental".
 
 ## Limits of the live demo
@@ -99,6 +144,9 @@ Matching words are highlighted. Click a result to open it.
   try more.
 - **First load after a quiet spell.** The API runs on a free server that sleeps after 15 minutes without
   visitors. The first request after that takes about a minute; after that it is fast.
+- **Small free server.** The demo API has 512 MB of memory and one worker, so it accepts files up to 50 MB and
+  processes one document at a time. A 1,000-page scanned PDF would take a long while there; the measured
+  speeds are in [`EVALUATION.md`](EVALUATION.md).
 - **Free database.** The demo's database expires on 14 January 2027.
 - **No AI service connected.** Extraction runs entirely on free local components. Connecting Claude or a local
   model is a configuration setting (see the README); it has not been tested against a live API key in this demo.

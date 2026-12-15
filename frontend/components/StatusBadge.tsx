@@ -5,10 +5,11 @@ const STYLES: Record<string, string> = {
   needs_review: "bg-amber-50 text-amber-800",
   reviewed: "bg-brand-50 text-brand-700",
   failed: "bg-rose-50 text-rose-700",
+  split: "bg-slate-100 text-slate-700",
 };
 const LABELS: Record<string, string> = {
   queued: "Queued", processing: "Processing", processed: "Processed",
-  needs_review: "Needs review", reviewed: "Reviewed", failed: "Failed",
+  needs_review: "Needs review", reviewed: "Reviewed", failed: "Failed", split: "Split into invoices",
 };
 
 export default function StatusBadge({ status }: { status: string }) {

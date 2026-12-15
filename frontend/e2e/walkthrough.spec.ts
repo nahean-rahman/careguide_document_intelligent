@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 
 const SAMPLES = path.resolve(__dirname, "../../samples/files");
+const CROSS = path.resolve(__dirname, "../../samples/crosscheck");
 const OUT = path.resolve(__dirname, "../../demo/walkthrough.webm");
 
 async function caption(page: Page, text: string, ms = 2200) {
@@ -70,6 +71,46 @@ test("walkthrough", async ({ page }) => {
   await page.getByRole("link", { name: "32_dup_export.csv" }).click();
   await expect(page.getByTestId("duplicate-banner")).toBeVisible();
   await caption(page, "Duplicate detection: the same invoice re-sent as a CSV export is matched on vendor, number, total and date", 4500);
+  await page.getByTestId("not-duplicate").hover();
+  await caption(page, "If the reviewer knows it is a separate invoice (say, a repeat monthly charge), one click clears the flag", 3500);
+  await page.getByTestId("not-duplicate").click();
+  await expect(page.getByTestId("duplicate-banner")).toHaveCount(0);
+  await page.getByTestId("history").scrollIntoViewIfNeeded();
+  await caption(page, "The flag is gone and the decision is recorded in the history with who made it", 3500);
+
+  // ---- cross verification
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles(fs.readdirSync(path.join(CROSS, "invoices")).sort().map((f) => path.join(CROSS, "invoices", f)));
+  await caption(page, "Cross verification: upload six more invoices...", 2500);
+  await expect(page.locator('[data-status="queued"], [data-status="processing"]')).toHaveCount(0, { timeout: 180_000 });
+  await page.getByTestId("role-reference").click();
+  await caption(page, "...then the records to check them against: a supplier statement (PDF), an accounting export (CSV) and the payables ledger (Excel)", 4500);
+  await page.getByTestId("file-input").setInputFiles(fs.readdirSync(path.join(CROSS, "references")).sort().map((f) => path.join(CROSS, "references", f)));
+  await expect(page.locator('[data-status="queued"], [data-status="processing"]')).toHaveCount(0, { timeout: 180_000 });
+  await page.getByRole("button", { name: /Cross-check mismatch/ }).click();
+  await caption(page, "Invoices that disagree with a reference record are flagged and sent for review", 3500);
+  await page.getByRole("link", { name: "invoice_2_modern.pdf" }).click();
+  await page.getByTestId("cross-checks").scrollIntoViewIfNeeded();
+  await caption(page, "PDF vs PDF: the supplier's statement prices one line differently, so that line, the subtotal, tax and total all differ", 5000);
+  await caption(page, "The same invoice matches its row in the ledger", 2500);
+  await page.goto("/");
+  await page.getByRole("link", { name: "ledger.xlsx" }).click();
+  await expect(page.getByTestId("reconciliation")).toBeVisible();
+  await caption(page, "PDF vs Excel: the ledger is reconciled row by row against the uploaded invoices", 3500);
+  await page.locator('[data-testid="ledger-row"][data-status="mismatch"]').scrollIntoViewIfNeeded();
+  await caption(page, "One ledger amount is wrong, one ledger row has no invoice, and invoices missing from the ledger are listed", 4500);
+
+  // ---- long multi-invoice PDF
+  await page.goto("/");
+  await page.getByTestId("role-invoice").click();
+  await page.getByTestId("file-input").setInputFiles([path.join(CROSS, "bundle_8_invoices.pdf")]);
+  await caption(page, "Long PDFs: one file holding many invoices (the same path handles 1,000-page files)", 3500);
+  await expect(page.locator('[data-status="queued"], [data-status="processing"]')).toHaveCount(0, { timeout: 180_000 });
+  await page.getByRole("link", { name: "bundle_8_invoices.pdf" }).click();
+  await expect(page.getByTestId("bundle-parts")).toBeVisible();
+  await caption(page, "It is read page by page and split wherever the invoice number changes; terms pages stay with their invoice", 4500);
+  await page.getByTestId("bundle-part").nth(2).getByRole("link").click();
+  await caption(page, "Each part is extracted, validated and reviewed as its own invoice, previewing only its pages", 4000);
 
   await page.getByRole("link", { name: "Search" }).click();
   await page.getByLabel("Search", { exact: true }).fill("physiotherapy");
@@ -82,7 +123,7 @@ test("walkthrough", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByTestId("search-results")).toBeVisible();
   await caption(page, "Semantic search: local all-MiniLM-L6-v2 embeddings in pgvector, no API key needed", 4000);
-  await caption(page, "That's the full flow: ingest, extract, validate, deduplicate, review, search", 3000);
+  await caption(page, "That's the full flow: ingest, extract, validate, deduplicate, cross-verify, review, search", 3000);
 
   const video = page.video();
   await page.context().close();

@@ -3,8 +3,10 @@
 An AI-powered document intelligence system for invoices (Care Guide AI Engineer assessment, Task 1.3).
 Upload invoices as **text PDFs, scanned PDFs, photos/images, Excel or CSV**; a background worker parses them,
 extracts the invoice fields and line items into **structured JSON**, **validates the arithmetic**, **detects
-duplicates**, and indexes them for **keyword and semantic search**. A Next.js app lets a reviewer upload,
-review, correct (with a full edit history) and search.
+duplicates**, **cross-verifies** them against reference records (PDF vs PDF statements and purchase orders,
+PDF vs Excel/CSV exports, and a payables **ledger reconciled** row by row), splits **long PDFs of up to ~1,000
+pages** into one document per invoice, and indexes everything for **keyword and semantic search**. A Next.js
+app lets a reviewer upload, review, correct (with a full edit history), reconcile and search.
 
 **It runs entirely on free, local components. No API key is needed.** Extraction is layout-aware parsing plus
 rules; OCR is Tesseract; embeddings are a local `all-MiniLM-L6-v2` model. An LLM is optional: a pluggable
@@ -16,7 +18,7 @@ provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_AP
 | **Live demo** | **https://careguide-document-intelligence.vercel.app** (web on Vercel, API on Render's free plan: after 15 idle minutes the first request takes about a minute while the API wakes up). API docs: https://careguide-api-6qfv.onrender.com/docs |
 | **User guide** | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md): what it is for, step by step use, demo limits |
 | Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
-| Measured accuracy | [`docs/EVALUATION.md`](docs/EVALUATION.md): 68 labelled invoices, field-level precision/recall, line items, validation, duplicates |
+| Measured results | [`docs/EVALUATION.md`](docs/EVALUATION.md): accuracy on 68 labelled invoices (field-level precision/recall, line items, validation, duplicates), plus end-to-end processing time per document and per page, document success and failure rates, a 1,000-page PDF and cross verification |
 | Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
 | AI prompts used | [`docs/PROMPTS.md`](docs/PROMPTS.md) |
 | API reference | `http://localhost:8000/docs` (OpenAPI) and the table below |
@@ -96,8 +98,9 @@ the background worker do not fit its serverless functions.
 
 ```
 upload ─▶ API stores file, creates Document(status=queued), enqueues RQ job ─▶ returns {document_id, job_id}
-worker ─▶ parse ─▶ extract ─▶ (optional LLM refine) ─▶ validate ─▶ duplicate check ─▶ embed ─▶ save
-         │                                                                                    status: processed | needs_review | failed
+worker ─▶ parse (page by page) ─▶ [many invoices in one PDF? split ─▶ one child job per invoice]
+       ─▶ extract ─▶ (optional LLM refine) ─▶ validate ─▶ duplicate check ─▶ cross-verify ─▶ embed ─▶ save
+         │                                          status: processed | needs_review | split | failed
 web    ─▶ polls status ─▶ reviewer opens a document ─▶ corrects fields ─▶ checks re-run, edit recorded
 ```
 
@@ -130,7 +133,17 @@ web    ─▶ polls status ─▶ reviewer opens a document ─▶ corrects fiel
 5. **Search** (`backend/app/search.py`): keyword search with Postgres full-text search (`websearch_to_tsquery`,
    GIN index, `ts_headline` snippets) plus exact invoice-number/vendor matches; semantic search with
    `all-MiniLM-L6-v2` embeddings in pgvector (HNSW, cosine); hybrid = reciprocal-rank fusion (default).
-6. **Review** (`frontend/`): document list with live status and filters, side-by-side original/extracted-text
+6. **Cross verification** (`backend/app/crossverify.py`): upload purchase orders, supplier statements,
+   accounting exports or ledgers as *reference records* (`role=reference`). Invoices pair with them by
+   normalised invoice number when the vendor agrees, and vendor, dates, currency, subtotal, tax, total and
+   each line item (paired by description) are compared. Differences in money put the invoice in Needs review.
+   A ledger sheet is reconciled row by row: matched, wrong amount, no invoice uploaded, invoice not in the
+   ledger. Uploading, correcting or deleting either side re-runs the affected checks.
+7. **Long PDFs** (`backend/app/ingestion/segment.py`, `parsers.py`): pages are read one at a time with
+   progress saved; a PDF holding several invoices is split wherever the invoice number changes (pages without
+   one stay with the invoice before them) and each invoice becomes its own document and job. Uploads stream to
+   disk with the size limit (`MAX_UPLOAD_MB`, default 300) checked as bytes arrive.
+8. **Review** (`frontend/`): document list with live status and filters, side-by-side original/extracted-text
    view, editable fields and line items with confidence markers, inline validation results, duplicate banner,
    approve/save, and per-field correction history (who, when, old → new, note).
 
@@ -138,13 +151,15 @@ web    ─▶ polls status ─▶ reviewer opens a document ─▶ corrects fiel
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/documents` | Upload one or more files (`multipart/form-data`, field `files`). Returns `[{document_id, job_id, filename, status}]` with **202**. |
+| `POST` | `/api/documents` | Upload one or more files (`multipart/form-data`, field `files`; optional `role=invoice\|reference`). Returns `[{document_id, job_id, filename, status}]` with **202**. |
 | `GET` | `/api/jobs/{job_id}` | Job status (document status + RQ status/error). |
 | `GET` | `/api/documents?status=` | List documents with summary fields. |
 | `GET` | `/api/documents/{id}` | Full document: metadata, extracted invoice, line items, confidence, validation issues, duplicate info, raw text. |
 | `GET` | `/api/documents/{id}/json` | The structured invoice JSON (extraction output contract). |
 | `PATCH` | `/api/documents/{id}/invoice` | Save corrections `{fields: {...}, line_items: [...], corrected_by, note}`; re-runs validation, duplicate check and indexing. Empty body = approve. `{"not_duplicate": true}` = the reviewer confirms it is not a duplicate. |
 | `GET` | `/api/documents/{id}/history` | Correction history. |
+| `GET` | `/api/documents/{id}/reconciliation` | For a ledger: per-row result (matched / mismatch / missing) and invoices not in the ledger. |
+| `GET` | `/api/compare?a=&b=` | Compare any two extracted documents field by field and line by line. |
 | `POST` | `/api/documents/{id}/reprocess` | Re-run extraction. |
 | `GET` | `/api/documents/{id}/file` · `/preview?page=` | Original file · PNG page preview. |
 | `DELETE` | `/api/documents/{id}` | Delete a document and its file. |
@@ -192,11 +207,14 @@ cd ../frontend && npm ci && npm run dev  # http://localhost:3000
 
 ```bash
 cd backend
-python -m pytest -q                       # 72 tests: parsing (all formats incl. OCR), extraction, normalisation,
-                                          # validation, duplicates, LLM merge/fallback, API (needs a Postgres test DB:
+python -m pytest -q                       # 96 tests: parsing (all formats incl. OCR), extraction, normalisation,
+                                          # validation, duplicates, cross verification, bundle splitting, LLM merge/fallback, API (needs a Postgres test DB:
                                           # DATABASE_URL=...careguide_test)
 python -m eval.generate_samples           # regenerate samples/ (seeded, deterministic)
-python -m eval.evaluate                   # writes docs/EVALUATION.md + docs/evaluation_results.json
+python -m eval.generate_crosscheck        # regenerate samples/crosscheck/ (references, ledger, bundle)
+python -m eval.benchmark                  # end-to-end runs through the API: speed, success/failure rates,
+                                          # 1,000-page PDF, cross verification -> docs/benchmark.md
+python -m eval.evaluate                   # writes docs/EVALUATION.md (includes benchmark.md) + evaluation_results.json
 
 cd ../frontend
 npm run e2e                               # Playwright smoke test against a running stack
@@ -218,8 +236,18 @@ Measured by `python -m eval.evaluate` on 68 labelled synthetic invoices, no LLM
 | Held-out, **first run** (36 docs, new template + seed) | 100.0% / 98.1% | 97.8% / 94.4% | 50% / 100% | 100% / 100% |
 | Held-out, after one general fix | 100.0% / 99.1% | 97.8% / 94.4% | 60% / 100% | 100% / 100% |
 
-Average processing time is about 0.5 s per document on CPU (text PDF ~0.05 s, scanned page ~1.9 s). Remaining
-errors are OCR misreads on noisy scans (e.g. a quantity "1" read as "BE"), which validation then flags for
+End to end through the API, job pipeline and database (`python -m eval.benchmark`, 4 vCPU, one job at a time):
+
+| Measure | Result |
+|---|---|
+| Document success rate / failure rate (74 real-format files) | **100% / 0%** (14 routed to Needs review, 12 of them the set's deliberately broken invoices and duplicates) |
+| Unreadable files (corrupt, blank, empty, unsupported) | 7 of 7 handled cleanly: refused at upload or marked Failed / Needs review with the reason |
+| Processing time per document | median 0.13 s, p95 2.6 s (text PDF 0.11 s, scanned PDF 2.4 s, photo 1.1 s, Excel/CSV ~0.1 s) |
+| 1,000-page PDF (500 invoices) | read + split in **~10 s (~100 pages/s)**, all 500 invoices extracted in ~67 s end to end; split exactly right; +20 MB memory |
+| Scanned pages | ~1.2 s of OCR per page |
+| Cross verification (statement PDF, CSV export, Excel ledger) | 4 of 4 expected outcomes, including the exact fields that differ |
+
+Remaining extraction errors are OCR misreads on noisy scans (e.g. a quantity "1" read as "BE"), which validation then flags for
 review. The dataset is synthetic; real invoices will score lower. See Limitations in the report.
 
 ## Repository layout
@@ -228,11 +256,13 @@ review. The dataset is synthetic; real invoices will score lower. See Limitation
 backend/
   app/ ingestion/ extraction/ api/   FastAPI app, parsers, extractors, routes
        validation.py duplicates.py search.py embeddings.py pipeline.py jobs.py worker.py models.py
-  eval/ generate_samples.py evaluate.py
+       crossverify.py ingestion/segment.py
+  eval/ generate_samples.py generate_crosscheck.py evaluate.py benchmark.py
   tests/
 frontend/  Next.js 14 app (app/, components/, lib/), Playwright e2e/
 samples/           development set: 32 files + ground_truth/*.json + manifest.json
 samples_holdout/   held-out set: 36 files
+samples/crosscheck/ invoices + references (statements, CSV export, ledger) + an 8-invoice bundle PDF
 docs/  architecture.md  EVALUATION.md  PROMPTS.md
 demo/walkthrough.webm
 docker-compose.yml  .env.example
@@ -257,6 +287,12 @@ docker-compose.yml  .env.example
 ## Limitations / next steps
 
 - Evaluation data is synthetic (see the report). Next step: label a sample of real invoices.
-- Multi-invoice documents (several invoices in one PDF) are treated as one invoice.
+- OCR of one scanned file runs page after page in one job (~1.2 s per page, so ~20 minutes for 1,000 scanned
+  pages); the invoices it is split into are processed in parallel by as many workers as you run. Parallel OCR
+  within a file is the next step.
+- Splitting long PDFs relies on an invoice number at the top of each invoice's first page; a batch of
+  invoices without numbers stays one document.
+- Cross verification pairs records by invoice number; a purchase order that carries only a PO number (no
+  invoice number) is not paired yet. Matching on PO number is a small extension of `invoice_key`.
 - No authentication; the reviewer name is free text. Add auth + roles before real use.
 - Corrections could be fed back as few-shot examples for the LLM pass, or to learn vendor-specific templates.

@@ -57,7 +57,8 @@ sequenceDiagram
     end
     R->>K: job
     K->>D: status=processing
-    K->>K: parse → extract → (LLM) → validate → duplicates → embed
+    K->>K: parse page by page (progress saved) → split multi-invoice PDFs into child documents (each enqueued)
+    K->>K: extract → (LLM) → validate → duplicates → cross-verify vs reference records → embed
     K->>D: INSERT invoices, line_items; status=processed | needs_review | failed
     W->>A: GET /api/documents/{id}
     W->>A: PATCH /api/documents/{id}/invoice (corrections)
@@ -76,6 +77,7 @@ stateDiagram-v2
     processing --> processed: all checks pass
     processing --> needs_review: validation error or possible duplicate
     processing --> failed: unreadable / unsupported content
+    processing --> split: PDF holds several invoices (children are queued)
     processed --> reviewed: reviewer approves or corrects
     needs_review --> reviewed: corrections make all checks pass
     needs_review --> needs_review: corrections saved, errors remain
@@ -96,6 +98,8 @@ erDiagram
     invoices ||--o{ corrections : "audit trail"
     documents ||--o{ invoices : "duplicate_of"
     documents ||--o| document_files : "copy of upload (STORE_FILES_IN_DB)"
+    documents ||--o{ documents : "parent_id: bundle parts"
+    documents ||--o{ ledger_entries : "rows of a ledger"
 
     documents {
         uuid id PK
@@ -105,7 +109,14 @@ erDiagram
         varchar sha256 "indexed; exact-duplicate check"
         int size_bytes
         varchar storage_path
-        varchar status "queued | processing | processed | needs_review | reviewed | failed (indexed)"
+        varchar status "queued | processing | processed | needs_review | reviewed | split | failed (indexed)"
+        varchar role "invoice | reference (records to check invoices against)"
+        varchar kind "invoice | ledger | bundle"
+        uuid parent_id FK "bundle this part came from (indexed, ON DELETE CASCADE)"
+        int page_start "pages of the bundle, 1-based"
+        int page_end
+        int pages_done "progress while parsing"
+        int processing_ms "time the last job took"
         varchar job_id "RQ job id (indexed)"
         text error
         varchar parse_method "pdf-text | ocr | pdf-mixed | table"
@@ -135,6 +146,8 @@ erDiagram
         float duplicate_score
         varchar duplicate_reason
         uuid duplicate_dismissed_of "reviewer: not a duplicate of this document"
+        varchar invoice_key "invoice number normalised for pairing (indexed)"
+        jsonb cross_checks "[{source_kind, source_document_id, status, fields[], line_items}]"
         text search_text
         tsvector search_tsv "GENERATED from search_text; GIN index"
         vector embedding "384-d; HNSW cosine index"
@@ -159,6 +172,20 @@ erDiagram
         varchar corrected_by
         text note
         timestamptz created_at
+    }
+    ledger_entries {
+        int id PK
+        uuid document_id FK "the ledger document"
+        int row "sheet row"
+        varchar invoice_number
+        varchar invoice_key "indexed"
+        varchar vendor_name
+        date invoice_date
+        date due_date
+        varchar currency
+        numeric subtotal
+        numeric tax
+        numeric total
     }
     document_files {
         uuid document_id PK "FK documents.id, ON DELETE CASCADE"
@@ -192,3 +219,32 @@ CREATE INDEX ix_invoices_embedding  ON invoices USING hnsw (embedding vector_cos
 | `app/pipeline.py` | The job: parse → extract → validate → dedupe → embed → persist |
 | `app/jobs.py`, `app/worker.py` | RQ enqueue/status; worker entry point (re-queues orphaned jobs on start) |
 | `app/api/routes.py` | REST API |
+
+## Cross verification
+
+`app/crossverify.py` holds the comparison logic; `app/pipeline.py` decides what to compare.
+
+- Every invoice gets an `invoice_key`: its number upper-cased with everything but letters and digits removed
+  (`INV-2024/0042` and `inv 2024 0042` pair up). Two records are counterparts when their keys are equal and the
+  vendors are not clearly different (token-set similarity ≥ 85 after removing legal suffixes).
+- An invoice (`role=invoice`) is compared with every reference document (`role=reference`) and ledger row that
+  is its counterpart: vendor, dates, currency, subtotal, tax and total, then line items paired by description
+  similarity and compared on quantity, unit price and amount. The result is stored in `invoices.cross_checks`;
+  a money difference adds a `cross_check_mismatch` error (→ needs review), other differences a warning.
+- A reference spreadsheet with an invoice-number column and an amount column, and at least two different
+  invoice numbers, is a **ledger** (`kind=ledger`): its rows go to `ledger_entries`, and
+  `GET /api/documents/{id}/reconciliation` returns matched / mismatch / missing rows and invoices not in it.
+- Checks are symmetric in time: uploading, correcting or deleting either side re-runs the checks of the
+  invoices that share its key (`recheck_invoices`).
+
+## Long PDFs
+
+- `parse_pdf` opens pages one at a time, takes the text (OCR only for pages without a text layer), closes the
+  page and saves progress every 10 pages, so memory does not grow with page count.
+- `ingestion/segment.py` finds the invoice number at the top of each page; a new number starts a new invoice
+  and pages without one stay with the previous invoice. If the file holds more than one invoice, the document
+  becomes a `bundle` (`status=split`) and one child document per invoice is created, sharing the stored file,
+  with its page range and pre-extracted text, and queued as its own job, so several workers can process a
+  large file in parallel.
+- Uploads are streamed to disk in 1 MB chunks while hashing, with the size limit (`MAX_UPLOAD_MB`, 300 by
+  default) enforced as the bytes arrive.

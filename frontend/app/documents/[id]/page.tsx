@@ -2,6 +2,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import BundleParts from "@/components/BundleParts";
+import CrossChecks from "@/components/CrossChecks";
+import LedgerReconciliation from "@/components/LedgerReconciliation";
 import StatusBadge from "@/components/StatusBadge";
 import { api, Correction, DocumentDetail, LineItem, money } from "@/lib/api";
 
@@ -76,7 +79,8 @@ export default function ReviewPage() {
   }, [id, reset]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    if (doc && (doc.status === "queued" || doc.status === "processing")) {
+    const busy = (st: string) => st === "queued" || st === "processing";
+    if (doc && (busy(doc.status) || doc.children.some((c) => busy(c.status)))) {
       const t = setInterval(load, 1500);
       return () => clearInterval(t);
     }
@@ -171,7 +175,23 @@ export default function ReviewPage() {
           <p className="mt-1 text-xs text-slate-500">
             {doc.file_type.toUpperCase()} · {doc.size_bytes < 1024 ? `${doc.size_bytes} B` : `${(doc.size_bytes / 1024).toFixed(0)} KB`} · parsed with {doc.parse_method ?? "—"}
             {inv?.extraction_method ? ` · extracted by ${inv.extraction_method}` : ""}
+            {doc.page_count ? ` · ${doc.page_count} page${doc.page_count > 1 ? "s" : ""}` : ""}
+            {doc.processing_ms !== null && doc.processing_ms !== undefined ? ` · processed in ${(doc.processing_ms / 1000).toFixed(1)} s` : ""}
           </p>
+          {(doc.role === "reference" || doc.parent_id) && (
+            <p className="mt-1 flex flex-wrap gap-2 text-xs">
+              {doc.role === "reference" && (
+                <span className="rounded bg-brand-50 px-1.5 py-px font-medium text-brand-700" data-testid="reference-tag">
+                  {doc.kind === "ledger" ? "Ledger" : "Reference record"}: invoices are checked against it; it is not counted as an invoice
+                </span>
+              )}
+              {doc.parent_id && (
+                <Link href={`/documents/${doc.parent_id}`} className="rounded bg-slate-100 px-1.5 py-px font-medium text-slate-700 hover:underline">
+                  {doc.page_start === doc.page_end ? `Page ${doc.page_start}` : `Pages ${doc.page_start}–${doc.page_end}`} of a multi-invoice file
+                </Link>
+              )}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {inv && <a className="btn-secondary" href={api.jsonUrl(doc.id)} target="_blank" rel="noreferrer">View JSON</a>}
@@ -193,7 +213,8 @@ export default function ReviewPage() {
       )}
       {(doc.status === "queued" || doc.status === "processing") && (
         <div className="rounded-md border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-          This document is {doc.status}. Results appear here automatically.
+          This document is {doc.status}
+          {doc.status === "processing" && doc.page_count ? ` (page ${doc.pages_done ?? 0} of ${doc.page_count})` : ""}. Results appear here automatically.
         </div>
       )}
       {inv?.duplicate_of_id && (
@@ -236,7 +257,11 @@ export default function ReviewPage() {
         </section>
 
         <section className="min-w-0 space-y-4">
-          {inv ? (
+          {doc.kind === "ledger" ? (
+            <LedgerReconciliation id={doc.id} refreshKey={`${doc.status}:${doc.processed_at}`} />
+          ) : doc.kind === "bundle" ? (
+            <BundleParts parts={doc.children} pages={doc.page_count} />
+          ) : inv ? (
             <>
               {(errors.length > 0 || warnings.length > 0) ? (
                 <div className="card p-4" data-testid="issues">
@@ -251,6 +276,7 @@ export default function ReviewPage() {
                   All checks passed: totals add up, required fields present, dates and currency look valid.
                 </div>
               )}
+              <CrossChecks checks={inv.cross_checks ?? []} />
 
               <form className="card p-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
                 <h2 className="text-sm font-semibold">Extracted fields</h2>

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import UploadZone from "@/components/UploadZone";
 import { api, DocumentSummary, money } from "@/lib/api";
@@ -12,7 +12,21 @@ const FILTERS = [
   { key: "reviewed", label: "Reviewed" },
   { key: "active", label: "In progress" },
   { key: "failed", label: "Failed" },
+  { key: "mismatch", label: "Cross-check mismatch" },
+  { key: "reference", label: "Reference records" },
 ];
+
+function match(d: DocumentSummary, f: string) {
+  if (f === "all") return true;
+  if (f === "active") return d.status === "queued" || d.status === "processing";
+  if (f === "mismatch") return d.cross_check_status === "mismatch";
+  if (f === "reference") return d.role === "reference";
+  return d.status === f;
+}
+
+function Tag({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "brand" }) {
+  return <span className={`rounded px-1.5 py-px text-[11px] font-medium normal-case ${tone === "brand" ? "bg-brand-50 text-brand-700" : "bg-slate-100 text-slate-600"}`}>{children}</span>;
+}
 
 export default function DocumentsPage() {
   const [docs, setDocs] = useState<DocumentSummary[] | null>(null);
@@ -37,20 +51,16 @@ export default function DocumentsPage() {
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: docs?.length ?? 0 };
-    for (const d of docs ?? []) {
-      c[d.status] = (c[d.status] ?? 0) + 1;
-      if (d.status === "queued" || d.status === "processing") c.active = (c.active ?? 0) + 1;
-    }
+    for (const d of docs ?? []) for (const f of FILTERS) if (f.key !== "all" && match(d, f.key)) c[f.key] = (c[f.key] ?? 0) + 1;
     return c;
   }, [docs]);
-  const shown = (docs ?? []).filter((d) =>
-    filter === "all" ? true : filter === "active" ? d.status === "queued" || d.status === "processing" : d.status === filter);
+  const shown = (docs ?? []).filter((d) => match(d, filter));
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold">Documents</h1>
-        <p className="mt-1 text-sm text-slate-600">Upload invoices; each one is parsed, extracted, validated and checked for duplicates in the background.</p>
+        <p className="mt-1 text-sm text-slate-600">Upload invoices; each one is parsed, extracted, validated, checked for duplicates and cross-checked against any reference records (POs, statements, ledgers) in the background.</p>
       </div>
       <UploadZone onUploaded={load} />
       {error && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
@@ -87,7 +97,13 @@ export default function DocumentsPage() {
                   <tr key={d.id} className="hover:bg-slate-50" data-testid="document-row" data-filename={d.filename}>
                     <td className="max-w-[260px] px-4 py-2.5">
                       <Link href={`/documents/${d.id}`} className="block truncate font-medium text-brand-700 hover:underline">{d.filename}</Link>
-                      <span className="text-xs uppercase text-slate-400">{d.file_type}</span>
+                      <span className="flex flex-wrap items-center gap-1.5 text-xs uppercase text-slate-400">
+                        {d.file_type}
+                        {d.role === "reference" && <Tag tone="brand">{d.kind === "ledger" ? "Ledger" : "Reference"}</Tag>}
+                        {d.kind === "bundle" && <Tag>Bundle · {d.child_count} invoices</Tag>}
+                        {d.parent_id && d.page_start && <Tag>{d.page_start === d.page_end ? `p. ${d.page_start}` : `pp. ${d.page_start}–${d.page_end}`} of a bundle</Tag>}
+                        {d.status === "processing" && d.page_count ? <span className="normal-case">page {d.pages_done ?? 0} of {d.page_count}</span> : null}
+                      </span>
                     </td>
                     <td className="px-4 py-2.5"><StatusBadge status={d.status} /></td>
                     <td className="max-w-[220px] truncate px-4 py-2.5">{d.vendor_name ?? <span className="text-slate-400">—</span>}</td>
@@ -95,9 +111,12 @@ export default function DocumentsPage() {
                     <td className="px-4 py-2.5 text-right tabular-nums">{money(d.total, d.currency)}</td>
                     <td className="px-4 py-2.5 text-xs">
                       {d.status === "failed" ? <span className="text-rose-700" title={d.error ?? ""}>Could not process</span>
+                        : d.kind === "ledger" ? <span className="text-slate-600">Ledger: open to reconcile</span>
+                        : d.kind === "bundle" ? <span className="text-slate-600">Split into {d.child_count} invoices</span>
                         : d.is_duplicate ? <span className="font-medium text-amber-800">Possible duplicate</span>
+                        : d.cross_check_status === "mismatch" ? <span className="font-medium text-rose-700">Doesn&apos;t match reference</span>
                         : d.issue_count ? <span className="text-amber-800">{d.issue_count} issue{d.issue_count > 1 ? "s" : ""}</span>
-                        : d.is_valid ? <span className="text-emerald-700">All checks passed</span> : <span className="text-slate-400">—</span>}
+                        : d.is_valid ? <span className="text-emerald-700">{d.cross_check_status === "match" ? "Checks passed · matches reference" : "All checks passed"}</span> : <span className="text-slate-400">—</span>}
                     </td>
                   </tr>
                 ))}
