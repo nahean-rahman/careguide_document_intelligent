@@ -1,0 +1,75 @@
+# docker compose up --build   ->  web on http://localhost:3000, API on http://localhost:8000/docs
+name: careguide-docintel
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://careguide:careguide@db:5432/careguide
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_DIR: /data/storage
+  JOB_MODE: rq
+  EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-sentence-transformers}
+  LLM_PROVIDER: ${LLM_PROVIDER:-none}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+  OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+  CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: careguide
+      POSTGRES_PASSWORD: careguide
+      POSTGRES_DB: careguide
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U careguide -d careguide"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: careguide-docintel-backend
+    environment: *backend-env
+    ports: ["8000:8000"]
+    volumes: [uploads:/data/storage]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    image: careguide-docintel-backend
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    volumes: [uploads:/data/storage]
+    depends_on:
+      api: {condition: service_healthy}
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  uploads:

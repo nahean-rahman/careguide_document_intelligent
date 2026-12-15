@@ -144,3 +144,9 @@ def test_stats(client, sample_invoice, tmp_dir):
     upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
     s = client.get("/api/stats").json()
     assert s["documents"] == 1 and s["by_status"]["processed"] == 1
+
+
+def test_preview(client, sample_invoice, tmp_dir):
+    res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    r = client.get(f"/api/documents/{res['document_id']}/preview?page=1")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"

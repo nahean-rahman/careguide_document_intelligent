@@ -25,6 +25,13 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     def _startup() -> None:
         init_db()
+        if s.embedding_backend != "hash":
+            import threading
+
+            from .embeddings import embed_text
+
+            # load the model in the background so the first search isn't slow
+            threading.Thread(target=embed_text, args=("warm up",), daemon=True).start()
 
     return app
 

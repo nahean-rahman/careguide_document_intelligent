@@ -107,6 +107,32 @@ def get_document_file(document_id: uuid.UUID, db: Session = Depends(get_db)):
                         filename=doc.filename, content_disposition_type="inline")
 
 
+@router.get("/documents/{document_id}/preview")
+def get_document_preview(document_id: uuid.UUID, page: int = Query(1, ge=1), db: Session = Depends(get_db)):
+    """PNG rendering of one page (PDF) or the image itself, for the review screen."""
+    doc = _get_doc(db, document_id)
+    if doc.file_type not in ("pdf", "image"):
+        raise HTTPException(415, "Preview is only available for PDFs and images")
+    cache = Path(doc.storage_path).with_name(f"{doc.id}_preview_p{page}.png")
+    if not cache.exists():
+        from PIL import Image
+
+        if doc.file_type == "pdf":
+            from pdf2image import convert_from_path
+
+            pages = convert_from_path(doc.storage_path, dpi=110, first_page=page, last_page=page)
+            if not pages:
+                raise HTTPException(404, "Page out of range")
+            img = pages[0]
+        else:
+            with Image.open(doc.storage_path) as im:
+                im.seek(min(page - 1, getattr(im, "n_frames", 1) - 1))
+                img = im.convert("RGB")
+                img.thumbnail((1400, 1800))
+        img.save(cache, "PNG", optimize=True)
+    return FileResponse(cache, media_type="image/png")
+
+
 @router.get("/documents/{document_id}/json")
 def get_document_json(document_id: uuid.UUID, db: Session = Depends(get_db)):
     """The structured invoice JSON (the extraction output contract)."""
