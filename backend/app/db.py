@@ -25,35 +25,40 @@ def init_db() -> None:
         conn.execute(text("SELECT pg_advisory_xact_lock(424242)"))
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         Base.metadata.create_all(conn)
-        # Columns added after the first release (create_all does not alter existing tables).
-        for ddl in (
-            "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS duplicate_dismissed_of uuid",
-            "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS invoice_key varchar(128)",
-            "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS cross_checks jsonb DEFAULT '[]'::jsonb",
-            "CREATE INDEX IF NOT EXISTS ix_invoices_invoice_key ON invoices (invoice_key)",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS role varchar(16) NOT NULL DEFAULT 'invoice'",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS kind varchar(16) NOT NULL DEFAULT 'invoice'",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES documents(id) ON DELETE CASCADE",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS page_start integer",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS page_end integer",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS pages_done integer",
-            "ALTER TABLE documents ADD COLUMN IF NOT EXISTS processing_ms integer",
-            "CREATE INDEX IF NOT EXISTS ix_documents_role ON documents (role)",
-            "CREATE INDEX IF NOT EXISTS ix_documents_parent_id ON documents (parent_id)",
-        ):
-            conn.execute(text(ddl))
-        conn.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_invoices_search_tsv "
-                "ON invoices USING gin (search_tsv)"
-            )
-        )
-        conn.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_invoices_embedding "
-                "ON invoices USING hnsw (embedding vector_cosine_ops)"
-            )
-        )
+        # Columns and indexes added after the first release (create_all does not alter existing
+        # tables). Only missing ones are created: ALTER TABLE takes an exclusive lock even when the
+        # column already exists, which deadlocks with queries of a process that started first.
+        cols = {(t, c) for t, c in conn.execute(text(
+            "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema()"))}
+        idx = set(conn.execute(text(
+            "SELECT indexname FROM pg_indexes WHERE schemaname = current_schema()")).scalars())
+        for table, column, ddl in MIGRATIONS:
+            if (table, column) not in cols:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {ddl}"))
+        for name, ddl in INDEXES:
+            if name not in idx:
+                conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {ddl}"))
+
+
+MIGRATIONS = [
+    ("invoices", "duplicate_dismissed_of", "uuid"),
+    ("invoices", "invoice_key", "varchar(128)"),
+    ("invoices", "cross_checks", "jsonb DEFAULT '[]'::jsonb"),
+    ("documents", "role", "varchar(16) NOT NULL DEFAULT 'invoice'"),
+    ("documents", "kind", "varchar(16) NOT NULL DEFAULT 'invoice'"),
+    ("documents", "parent_id", "uuid REFERENCES documents(id) ON DELETE CASCADE"),
+    ("documents", "page_start", "integer"),
+    ("documents", "page_end", "integer"),
+    ("documents", "pages_done", "integer"),
+    ("documents", "processing_ms", "integer"),
+]
+INDEXES = [
+    ("ix_invoices_invoice_key", "invoices (invoice_key)"),
+    ("ix_documents_role", "documents (role)"),
+    ("ix_documents_parent_id", "documents (parent_id)"),
+    ("ix_invoices_search_tsv", "invoices USING gin (search_tsv)"),
+    ("ix_invoices_embedding", "invoices USING hnsw (embedding vector_cosine_ops)"),
+]
 
 
 def get_db() -> Iterator[Session]:
