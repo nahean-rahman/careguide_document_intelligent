@@ -150,3 +150,52 @@ def test_preview(client, sample_invoice, tmp_dir):
     res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
     r = client.get(f"/api/documents/{res['document_id']}/preview?page=1")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content[:4] == b"\x89PNG"
+
+
+# ---- regressions found in QA -------------------------------------------------------------------
+def test_reprocess_keeps_correction_history(client, sample_invoice, tmp_dir):
+    res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    url = f"/api/documents/{res['document_id']}"
+    client.patch(f"{url}/invoice", json={"fields": {"vendor_name": "Renamed Vendor"}})
+    assert client.post(f"{url}/reprocess").status_code == 202
+    hist = client.get(f"{url}/history").json()
+    assert [h["field"] for h in hist][:2] == ["reprocessed", "vendor_name"]
+    doc = client.get(url).json()
+    assert doc["status"] == "processed" and doc["invoice"]["reviewed"] is False
+    assert doc["invoice"]["vendor_name"].startswith("Brightpath") and len(doc["invoice"]["line_items"]) == 3
+
+
+def test_rejected_batch_stores_nothing(client, sample_invoice, tmp_dir):
+    r = client.post("/api/documents", files=[
+        ("files", ("good.pdf", io.BytesIO(_pdf_bytes(sample_invoice, tmp_dir)), "application/pdf")),
+        ("files", ("bad.docx", io.BytesIO(b"x"), "application/msword")),
+    ])
+    assert r.status_code == 415
+    assert client.get("/api/documents").json() == []
+
+
+def test_upload_size_limit(client, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "max_upload_mb", 1)
+    r = client.post("/api/documents", files=[("files", ("big.pdf", io.BytesIO(b"%PDF" + b"0" * (2 * 1024 * 1024)), "application/pdf"))])
+    assert r.status_code == 413 and client.get("/api/documents").json() == []
+
+
+def test_original_is_not_flagged_as_duplicate_of_later_copy(client, sample_invoice, tmp_dir):
+    pdf = _pdf_bytes(sample_invoice, tmp_dir)
+    orig = upload(client, "orig.pdf", pdf)["document_id"]
+    copy = upload(client, "copy.pdf", pdf)["document_id"]
+    # saving a correction on the original re-runs the duplicate check: it must not point at the later copy
+    r = client.patch(f"/api/documents/{orig}/invoice", json={"fields": {"bill_to": "Riverside Clinic"}})
+    assert r.json()["invoice"]["duplicate_of_id"] is None and r.json()["status"] == "reviewed"
+    assert client.get(f"/api/documents/{copy}").json()["invoice"]["duplicate_of_id"] == orig
+
+
+def test_corrupt_image_preview_is_422_and_error_is_friendly(client):
+    res = upload(client, "broken.png", b"\x89PNG not really", "image/png")
+    doc = client.get(f"/api/documents/{res['document_id']}").json()
+    assert doc["status"] == "failed"
+    assert doc["error"].startswith("The file could not be opened as an image")
+    assert "/" not in doc["error"]  # no server paths leaked
+    assert client.get(f"/api/documents/{res['document_id']}/preview").status_code == 422

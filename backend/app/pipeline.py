@@ -18,7 +18,7 @@ from .config import get_settings
 from .extraction.extractor import extract_invoice
 from .extraction.schema import InvoiceData, LineItemData
 from .ingestion.parsers import parse_file
-from .models import Document, DocumentStatus, Invoice, LineItem
+from .models import Correction, Document, DocumentStatus, Invoice, LineItem
 from .validation import has_errors, validate_invoice
 
 logger = logging.getLogger(__name__)
@@ -55,12 +55,14 @@ def invoice_to_data(inv: Invoice) -> InvoiceData:
     )
 
 
-def _candidates(db: Session, exclude: uuid.UUID) -> list[Candidate]:
+def _candidates(db: Session, doc: Document) -> list[Candidate]:
+    """Documents uploaded before this one: the earliest copy is the original, later copies are duplicates."""
     rows = db.execute(
         select(Document.id, Document.sha256, Invoice.vendor_name, Invoice.invoice_number, Invoice.total,
                Invoice.invoice_date)
         .join(Invoice, Invoice.document_id == Document.id, isouter=True)
-        .where(Document.id != exclude)
+        .where(Document.id != doc.id, Document.created_at < doc.created_at)
+        .order_by(Document.created_at)
     ).all()
     return [Candidate(*r) for r in rows]
 
@@ -71,7 +73,7 @@ def apply_checks(db: Session, doc: Document, inv: Invoice) -> None:
     issues = validate_invoice(data)
     match = find_duplicate(
         Candidate(doc.id, doc.sha256, data.vendor_name, data.invoice_number, data.total, data.invoice_date),
-        _candidates(db, doc.id), threshold=get_settings().duplicate_threshold,
+        _candidates(db, doc), threshold=get_settings().duplicate_threshold,
     )
     if match:
         inv.duplicate_of_id, inv.duplicate_score, inv.duplicate_reason = match.document_id, match.score, match.reason
@@ -91,6 +93,20 @@ def _dup_issue(match):
                  f"Possible duplicate of document {match.document_id} ({match.reason}, score {match.score:.2f}).")
 
 
+def friendly_error(exc: Exception, doc: Document) -> str:
+    """A message a reviewer can act on, without server paths or stack details."""
+    name = type(exc).__name__
+    kind = {"pdf": "PDF", "image": "image", "xlsx": "Excel workbook", "csv": "CSV file"}.get(doc.file_type, "file")
+    if name in {"UnidentifiedImageError", "PDFSyntaxError", "PdfminerException", "PDFPageCountError", "BadZipFile",
+                "InvalidFileException", "PSEOF", "DecompressionBombError"}:
+        article = "an" if kind[0] in "aeiou" else "a"
+        return f"The file could not be opened as {article} {kind}. It may be corrupt, password-protected or mislabelled."
+    if name == "TesseractError":
+        return "OCR failed on this file. Try a clearer scan."
+    msg = str(exc).replace(doc.storage_path, doc.filename)
+    return f"Processing failed ({name}): {msg[:300]}"
+
+
 def process_document(document_id: str) -> dict:
     db = SessionLocal()
     try:
@@ -104,19 +120,26 @@ def process_document(document_id: str) -> dict:
             doc.raw_text, doc.parse_method, doc.page_count = parsed.text, parsed.method, parsed.page_count
             data = extract_invoice(parsed)
 
-            if doc.invoice is not None:  # reprocess: replace previous extraction
-                db.delete(doc.invoice)
+            inv = doc.invoice
+            if inv is None:
+                inv = Invoice(document_id=doc.id)
+                db.add(inv)
+            else:
+                # Reprocess: overwrite the extraction in place so the correction history is kept,
+                # and record the re-run in that history.
+                db.add(Correction(invoice_id=inv.id, field="reprocessed", old_value=None, new_value=True,
+                                  corrected_by="system", note="Extraction re-run; earlier corrections replaced"))
+                inv.line_items.clear()
                 db.flush()
-            inv = Invoice(
-                document_id=doc.id, vendor_name=data.vendor_name, invoice_number=data.invoice_number,
-                invoice_date=data.invoice_date, due_date=data.due_date, currency=data.currency,
-                subtotal=data.subtotal, tax=data.tax, total=data.total, bill_to=data.bill_to,
-                confidence=data.confidence, extraction_method=data.method,
-                line_items=[LineItem(position=i, description=li.description, quantity=li.quantity,
-                                     unit_price=li.unit_price, amount=li.amount)
-                            for i, li in enumerate(data.line_items)],
+            for f in ("vendor_name", "invoice_number", "invoice_date", "due_date", "currency",
+                      "subtotal", "tax", "total", "bill_to"):
+                setattr(inv, f, getattr(data, f))
+            inv.confidence, inv.extraction_method, inv.reviewed = data.confidence, data.method, False
+            inv.line_items.extend(
+                LineItem(position=i, description=li.description, quantity=li.quantity,
+                         unit_price=li.unit_price, amount=li.amount)
+                for i, li in enumerate(data.line_items)
             )
-            db.add(inv)
             db.flush()
             doc.invoice = inv
             apply_checks(db, doc, inv)
@@ -128,7 +151,7 @@ def process_document(document_id: str) -> dict:
         except Exception as exc:
             db.rollback()
             doc = db.get(Document, uuid.UUID(str(document_id)))
-            doc.status, doc.error = DocumentStatus.FAILED, f"{type(exc).__name__}: {exc}"
+            doc.status, doc.error = DocumentStatus.FAILED, friendly_error(exc, doc)
             db.commit()
             logger.exception("processing failed for %s", document_id)
             raise

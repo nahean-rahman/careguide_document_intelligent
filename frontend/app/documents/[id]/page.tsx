@@ -152,14 +152,17 @@ export default function ReviewPage() {
             <span className="truncate">{doc.filename}</span><StatusBadge status={doc.status} />
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            {doc.file_type.toUpperCase()} · {(doc.size_bytes / 1024).toFixed(0)} KB · parsed with {doc.parse_method ?? "—"}
+            {doc.file_type.toUpperCase()} · {doc.size_bytes < 1024 ? `${doc.size_bytes} B` : `${(doc.size_bytes / 1024).toFixed(0)} KB`} · parsed with {doc.parse_method ?? "—"}
             {inv?.extraction_method ? ` · extracted by ${inv.extraction_method}` : ""}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {inv && <a className="btn-secondary" href={api.jsonUrl(doc.id)} target="_blank" rel="noreferrer">View JSON</a>}
-          <button className="btn-secondary" onClick={async () => { await api.reprocess(doc.id); load(); }}
-            title="Run extraction again (discards corrections)">Re-run extraction</button>
+          <button className="btn-secondary" onClick={async () => {
+            if (history.length && !confirm("Re-run extraction? Your corrected values will be replaced by a fresh extraction (the history is kept).")) return;
+            await api.reprocess(doc.id); load();
+          }}
+            title="Run extraction again. Corrected values are replaced; the history is kept.">Re-run extraction</button>
           <button className="btn-ghost text-rose-700 hover:bg-rose-50" onClick={async () => {
             if (confirm(`Delete "${doc.filename}"? This removes the file and its extracted data.`)) { await api.remove(doc.id); router.push("/"); }
           }}>Delete document</button>
@@ -183,8 +186,8 @@ export default function ReviewPage() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section className="card flex min-h-[640px] flex-col overflow-hidden">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <section className="card flex min-h-[420px] min-w-0 flex-col overflow-hidden lg:min-h-[640px]">
           <div className="flex gap-1 border-b border-slate-200 px-3 py-2 text-sm">
             {(["preview", "text"] as const).map((t) => (
               <button key={t} onClick={() => setTab(t)}
@@ -193,11 +196,16 @@ export default function ReviewPage() {
               </button>
             ))}
           </div>
-          {tab === "preview" && (isPdf || isImage) && (
+          {tab === "preview" && (isPdf || isImage) && doc.status === "failed" && (
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-slate-500">
+              No preview: the file could not be opened. <a className="ml-1 text-brand-700 hover:underline" href={api.fileUrl(doc.id)} target="_blank" rel="noreferrer">Download it</a>
+            </div>
+          )}
+          {tab === "preview" && (isPdf || isImage) && doc.status !== "failed" && (
             <div className="flex-1 space-y-3 overflow-auto bg-slate-100 p-3">
               {Array.from({ length: Math.min(doc.page_count ?? 1, 10) }, (_, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={api.previewUrl(doc.id, i + 1)} alt={`Page ${i + 1} of the original document`} className="mx-auto max-w-full bg-white shadow" />
+                <img key={i} src={api.previewUrl(doc.id, i + 1)} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={`Page ${i + 1} of the original document`} className="mx-auto max-w-full bg-white shadow" />
               ))}
               <p className="text-center text-xs"><a className="text-brand-700 hover:underline" href={api.fileUrl(doc.id)} target="_blank" rel="noreferrer">Open original file</a></p>
             </div>
@@ -207,7 +215,7 @@ export default function ReviewPage() {
           )}
         </section>
 
-        <section className="space-y-4">
+        <section className="min-w-0 space-y-4">
           {inv ? (
             <>
               {(errors.length > 0 || warnings.length > 0) ? (
@@ -280,7 +288,7 @@ export default function ReviewPage() {
                 {flash && <p role="status" className={`mt-3 text-sm ${flash.kind === "ok" ? "text-emerald-700" : "text-rose-700"}`}>{flash.text}</p>}
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
                   {dirty && <button type="button" className="btn-ghost" onClick={() => reset(doc)}>Discard changes</button>}
-                  {!dirty && !inv.reviewed && <button type="button" className="btn-secondary" disabled={saving} onClick={() => save(true)}>Approve as correct</button>}
+                  {!dirty && !inv.reviewed && errors.length === 0 && <button type="button" className="btn-secondary" disabled={saving} onClick={() => save(true)}>Approve as correct</button>}
                   <button type="submit" className="btn-primary" disabled={!dirty || saving}>{saving ? "Saving…" : "Save corrections"}</button>
                 </div>
               </form>
@@ -292,8 +300,8 @@ export default function ReviewPage() {
                     {history.map((h) => (
                       <li key={h.id} className="py-2">
                         <div className="flex justify-between gap-2">
-                          <span><span className="font-medium">{h.field === "approved" ? "Approved" : h.field.replace("_", " ")}</span>
-                            {h.field !== "approved" && <> : <span className="text-slate-500 line-through">{fmtValue(h.old_value)}</span> → <span>{fmtValue(h.new_value)}</span></>}
+                          <span><span className="font-medium">{h.field === "approved" ? "Approved" : h.field === "reprocessed" ? "Extraction re-run" : h.field.replace("_", " ")}</span>
+                            {!["approved", "reprocessed"].includes(h.field) && <> : <span className="text-slate-500 line-through">{fmtValue(h.old_value)}</span> → <span>{fmtValue(h.new_value)}</span></>}
                           </span>
                           <span className="shrink-0 text-xs text-slate-500">{h.corrected_by} · {new Date(h.created_at).toLocaleString()}</span>
                         </div>

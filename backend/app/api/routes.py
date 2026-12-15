@@ -41,24 +41,37 @@ def health(db: Session = Depends(get_db)):
             "embedding_backend": s.embedding_backend}
 
 
+async def _read_limited(f: UploadFile, limit: int) -> bytes:
+    """Read an upload in chunks and stop as soon as it exceeds the limit (no full read of huge files)."""
+    buf = bytearray()
+    while chunk := await f.read(1024 * 1024):
+        buf.extend(chunk)
+        if len(buf) > limit:
+            raise HTTPException(413, f"{f.filename} exceeds {limit // (1024 * 1024)} MB")
+    return bytes(buf)
+
+
 @router.post("/documents", response_model=list[UploadResult], status_code=202)
 async def upload_documents(files: list[UploadFile] = File(...), db: Session = Depends(get_db)):
     """Upload one or more files. Each is stored and queued; returns document + job ids immediately."""
     s = get_settings()
     s.storage_dir.mkdir(parents=True, exist_ok=True)
-    results = []
+    limit = s.max_upload_mb * 1024 * 1024
+    # Validate every file before storing any, so a rejected batch leaves nothing half-queued.
+    accepted = []
     for f in files:
-        data = await f.read()
+        data = await _read_limited(f, limit)
         if not data:
             raise HTTPException(400, f"{f.filename} is empty")
-        if len(data) > s.max_upload_mb * 1024 * 1024:
-            raise HTTPException(413, f"{f.filename} exceeds {s.max_upload_mb} MB")
         try:
             ftype = detect_file_type(f.filename or "upload", f.content_type, data[:8])
         except UnsupportedFileType as e:
             raise HTTPException(415, str(e))
+        accepted.append((f, data, ftype))
+    results = []
+    for f, data, ftype in accepted:
         doc_id = uuid.uuid4()
-        safe = Path(f.filename or "upload").name.replace("/", "_")
+        safe = Path(f.filename or "upload").name.replace("/", "_").replace("\\", "_") or "upload"
         path = s.storage_dir / f"{doc_id}_{safe}"
         path.write_bytes(data)
         doc = Document(id=doc_id, filename=safe, content_type=f.content_type, file_type=ftype,
@@ -115,22 +128,31 @@ def get_document_preview(document_id: uuid.UUID, page: int = Query(1, ge=1), db:
         raise HTTPException(415, "Preview is only available for PDFs and images")
     cache = Path(doc.storage_path).with_name(f"{doc.id}_preview_p{page}.png")
     if not cache.exists():
-        from PIL import Image
-
-        if doc.file_type == "pdf":
-            from pdf2image import convert_from_path
-
-            pages = convert_from_path(doc.storage_path, dpi=110, first_page=page, last_page=page)
-            if not pages:
-                raise HTTPException(404, "Page out of range")
-            img = pages[0]
-        else:
-            with Image.open(doc.storage_path) as im:
-                im.seek(min(page - 1, getattr(im, "n_frames", 1) - 1))
-                img = im.convert("RGB")
-                img.thumbnail((1400, 1800))
-        img.save(cache, "PNG", optimize=True)
+        try:
+            _render_preview(doc, page, cache)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(422, "Preview not available: the file could not be opened")
     return FileResponse(cache, media_type="image/png")
+
+
+def _render_preview(doc: Document, page: int, cache: Path) -> None:
+    from PIL import Image
+
+    if doc.file_type == "pdf":
+        from pdf2image import convert_from_path
+
+        pages = convert_from_path(doc.storage_path, dpi=110, first_page=page, last_page=page)
+        if not pages:
+            raise HTTPException(404, "Page out of range")
+        img = pages[0]
+    else:
+        with Image.open(doc.storage_path) as im:
+            im.seek(min(page - 1, getattr(im, "n_frames", 1) - 1))
+            img = im.convert("RGB")
+            img.thumbnail((1400, 1800))
+    img.save(cache, "PNG", optimize=True)
 
 
 @router.get("/documents/{document_id}/json")
