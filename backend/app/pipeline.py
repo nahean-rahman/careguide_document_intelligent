@@ -38,12 +38,19 @@ def build_search_text(inv: Invoice | InvoiceData, raw_text: str | None, filename
     return "\n".join(p for p in parts if p)
 
 
+def _qty(q):
+    """Numeric(14,3) comes back as 2.000; present whole quantities as 2."""
+    if q is not None and q == q.to_integral_value():
+        return q.quantize(1)
+    return q.normalize() if q is not None else None
+
+
 def invoice_to_data(inv: Invoice) -> InvoiceData:
     return InvoiceData(
         vendor_name=inv.vendor_name, invoice_number=inv.invoice_number, invoice_date=inv.invoice_date,
         due_date=inv.due_date, currency=inv.currency, subtotal=inv.subtotal, tax=inv.tax, total=inv.total,
         bill_to=inv.bill_to,
-        line_items=[LineItemData(li.description, li.quantity, li.unit_price, li.amount) for li in inv.line_items],
+        line_items=[LineItemData(li.description, _qty(li.quantity), li.unit_price, li.amount) for li in inv.line_items],
         confidence=dict(inv.confidence or {}), method=inv.extraction_method or "",
     )
 

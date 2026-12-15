@@ -1,2 +1,224 @@
-# careguide_document_intelligent
-Ai document intelligent system
+# CareGuide Document Intelligence
+
+An AI-powered document intelligence system for invoices (Care Guide AI Engineer assessment, Task 1.3).
+Upload invoices as **text PDFs, scanned PDFs, photos/images, Excel or CSV**; a background worker parses them,
+extracts the invoice fields and line items into **structured JSON**, **validates the arithmetic**, **detects
+duplicates**, and indexes them for **keyword and semantic search**. A Next.js app lets a reviewer upload,
+review, correct (with a full edit history) and search.
+
+**It runs entirely on free, local components. No API key is needed.** Extraction is layout-aware parsing plus
+rules; OCR is Tesseract; embeddings are a local `all-MiniLM-L6-v2` model. An LLM is optional: a pluggable
+provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`) or a local Ollama model
+(`LLM_PROVIDER=ollama`) later, by environment variable, as a refinement pass on top of the rules.
+
+| | |
+|---|---|
+| Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
+| Measured accuracy | [`docs/EVALUATION.md`](docs/EVALUATION.md): 68 labelled invoices, field-level precision/recall, line items, validation, duplicates |
+| Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
+| AI prompts used | [`docs/PROMPTS.md`](docs/PROMPTS.md) |
+| API reference | `http://localhost:8000/docs` (OpenAPI) and the table below |
+
+## Quick start
+
+Requires Docker with Compose v2.
+
+```bash
+git clone https://github.com/nahean-rahman/careguide_document_intelligent.git
+cd careguide_document_intelligent
+docker compose up --build
+```
+
+- Web app: http://localhost:3000
+- API + interactive docs: http://localhost:8000/docs
+
+The first build downloads the CPU build of PyTorch and bakes the embedding model into the image (a few
+minutes); after that the containers run offline. Try the files in [`samples/files/`](samples/files): drag a
+few onto the upload area, including `27_classic_badtotal.pdf` (fails validation) and `30_dup_exact_copy.pdf`
+(a duplicate).
+
+Services started by compose: `db` (PostgreSQL 16 + pgvector), `redis`, `api` (FastAPI), `worker` (RQ), `web` (Next.js).
+
+### Optional: add an LLM
+
+```bash
+cp .env.example .env
+# Claude API:
+LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... docker compose up --build
+# or a local Ollama server running on the host:
+LLM_PROVIDER=ollama OLLAMA_MODEL=llama3.2:3b docker compose up
+```
+
+The LLM receives the document text plus the rule-based draft and returns corrected JSON
+([prompts](docs/PROMPTS.md)). Its output is merged field by field and is **rejected if it makes the invoice
+less internally consistent** than the draft (fewer checks passing). Any provider error falls back to the
+rule-based result, so a bad key or a slow model never blocks processing.
+
+## How it works
+
+```
+upload ─▶ API stores file, creates Document(status=queued), enqueues RQ job ─▶ returns {document_id, job_id}
+worker ─▶ parse ─▶ extract ─▶ (optional LLM refine) ─▶ validate ─▶ duplicate check ─▶ embed ─▶ save
+         │                                                                                    status: processed | needs_review | failed
+web    ─▶ polls status ─▶ reviewer opens a document ─▶ corrects fields ─▶ checks re-run, edit recorded
+```
+
+1. **Parsing** (`backend/app/ingestion/parsers.py`)
+   - Text PDFs: pdfplumber word boxes are re-assembled into lines that keep the page's column layout
+     (labels and values stay on one line, table columns stay aligned).
+   - Scanned PDFs: any page without a usable text layer is rasterised (pdf2image, 300 DPI) and OCR'd with
+     Tesseract (`--psm 4`, inter-word spacing preserved). Mixed PDFs OCR only the pages that need it.
+   - Images (JPG/PNG/TIFF/...): EXIF-rotated, greyscaled, upscaled and auto-contrasted, then Tesseract.
+   - Excel/CSV: read into a cell grid (openpyxl/pandas; stdlib csv for ragged CSVs).
+2. **Extraction** (`backend/app/extraction/`)
+   - `heuristics.py`: label-driven rules over the layout text: invoice number/dates/totals with many label
+     synonyms, values on the same line, next line, or stacked under the label; vendor from labels or the
+     header block (company-suffix and address scoring); line items from the table under a detected header row,
+     handling wrapped descriptions, index columns and 1–4 numeric columns; tax lines summed; totals cross-checked.
+   - `normalize.py`: money in US and EU formats (`1,234.56`, `1.234,56`), currency from symbols/codes,
+     dates in many formats with **document-level day/month disambiguation**.
+   - `tabular.py`: spreadsheets in "form" layout (label cell → value right or below, plus an item table) and
+     "export" layout (one row per line item with invoice columns repeated).
+   - `llm.py`: the provider interface (`none` / `ollama` / `anthropic`).
+   - Each field gets a confidence score shown in the review UI.
+3. **Validation** (`backend/app/validation.py`): required fields; quantity × unit price = amount per line;
+   line items sum to the subtotal; subtotal + tax = total (or lines + tax when there is no subtotal);
+   negative amounts; unusual tax rate; invoice date not in the future or implausibly old; due date not before
+   the invoice date; ISO 4217 currency. Errors put the document in **Needs review**.
+4. **Duplicates** (`backend/app/duplicates.py`): identical SHA-256, or a weighted fuzzy match on vendor
+   (token-set similarity, legal suffixes ignored) + normalised invoice number + total + date. Same number, total
+   and date counts as a duplicate even if OCR garbled the vendor name. Catches exact re-sends, re-scans and the
+   same invoice re-sent in another format.
+5. **Search** (`backend/app/search.py`): keyword search with Postgres full-text search (`websearch_to_tsquery`,
+   GIN index, `ts_headline` snippets) plus exact invoice-number/vendor matches; semantic search with
+   `all-MiniLM-L6-v2` embeddings in pgvector (HNSW, cosine); hybrid = reciprocal-rank fusion (default).
+6. **Review** (`frontend/`): document list with live status and filters, side-by-side original/extracted-text
+   view, editable fields and line items with confidence markers, inline validation results, duplicate banner,
+   approve/save, and per-field correction history (who, when, old → new, note).
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/documents` | Upload one or more files (`multipart/form-data`, field `files`). Returns `[{document_id, job_id, filename, status}]` with **202**. |
+| `GET` | `/api/jobs/{job_id}` | Job status (document status + RQ status/error). |
+| `GET` | `/api/documents?status=` | List documents with summary fields. |
+| `GET` | `/api/documents/{id}` | Full document: metadata, extracted invoice, line items, confidence, validation issues, duplicate info, raw text. |
+| `GET` | `/api/documents/{id}/json` | The structured invoice JSON (extraction output contract). |
+| `PATCH` | `/api/documents/{id}/invoice` | Save corrections `{fields: {...}, line_items: [...], corrected_by, note}`; re-runs validation, duplicate check and indexing. Empty body = approve. |
+| `GET` | `/api/documents/{id}/history` | Correction history. |
+| `POST` | `/api/documents/{id}/reprocess` | Re-run extraction. |
+| `GET` | `/api/documents/{id}/file` · `/preview?page=` | Original file · PNG page preview. |
+| `DELETE` | `/api/documents/{id}` | Delete a document and its file. |
+| `GET` | `/api/search?q=&mode=keyword\|semantic\|hybrid` | Search. |
+| `GET` | `/api/stats` · `/api/health` | Counts by status · health. |
+
+Example output of `GET /api/documents/{id}/json`:
+
+```json
+{
+  "vendor_name": "Apex Diagnostics Inc", "invoice_number": "63242",
+  "invoice_date": "2025-05-12", "due_date": "2025-05-26", "currency": "BDT",
+  "subtotal": "331.08", "tax": "49.66", "total": "480.74", "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {"description": "Mobility assessment", "quantity": "2", "unit_price": "137.36", "amount": "274.72"},
+    {"description": "Wound dressing kit", "quantity": "4", "unit_price": "14.09", "amount": "56.36"}
+  ],
+  "confidence": {"invoice_number": 0.9, "total": 0.85, "...": "..."},
+  "method": "heuristic",
+  "validation": {"is_valid": false, "issues": [{"code": "total_mismatch", "severity": "error", "field": "total",
+    "message": "subtotal 331.08 + tax 49.66 = 380.74, but total is 480.74."}]},
+  "duplicate_of": null,
+  "source": {"document_id": "…", "filename": "27_classic_badtotal.pdf", "parse_method": "pdf-text"}
+}
+```
+
+## Development without Docker
+
+Needs Python 3.11, PostgreSQL 16 with pgvector, Redis, Tesseract and Poppler (`apt install tesseract-ocr poppler-utils`).
+
+```bash
+cd backend
+python3.11 -m venv .venv && . .venv/bin/activate
+pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt
+export DATABASE_URL=postgresql+psycopg://careguide:careguide@localhost:5432/careguide
+uvicorn app.main:app --reload            # API (creates tables + pgvector extension on start)
+python -m app.worker                     # worker, in another terminal
+# no Redis? JOB_MODE=sync processes uploads inline in the API process
+
+cd ../frontend && npm ci && npm run dev  # http://localhost:3000
+```
+
+## Tests and evaluation
+
+```bash
+cd backend
+python -m pytest -q                       # 72 tests: parsing (all formats incl. OCR), extraction, normalisation,
+                                          # validation, duplicates, LLM merge/fallback, API (needs a Postgres test DB:
+                                          # DATABASE_URL=...careguide_test)
+python -m eval.generate_samples           # regenerate samples/ (seeded, deterministic)
+python -m eval.evaluate                   # writes docs/EVALUATION.md + docs/evaluation_results.json
+
+cd ../frontend
+npm run e2e                               # Playwright smoke test against a running stack
+npm run walkthrough                       # re-record demo/walkthrough.webm
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the pytest suite, the evaluation
+(failing on accuracy regressions), the Playwright smoke test against a live API + worker + web, and a clean
+`docker compose up --build` that uploads a scanned invoice and waits for the worker to process it.
+
+## Results (summary)
+
+Measured by `python -m eval.evaluate` on 68 labelled synthetic invoices, no LLM
+([full report with every error](docs/EVALUATION.md)):
+
+| Set | Header fields P / R | Line items P / R | Validation P / R | Duplicates P / R |
+|---|---|---|---|---|
+| Development (32 docs, rules tuned on these) | 99.7% / 99.3% | 98.5% / 98.5% | 100% / 100% | 100% / 100% |
+| Held-out, **first run** (36 docs, new template + seed) | 100.0% / 98.1% | 97.8% / 94.4% | 50% / 100% | 100% / 100% |
+| Held-out, after one general fix | 100.0% / 99.1% | 97.8% / 94.4% | 60% / 100% | 100% / 100% |
+
+Average processing time is about 0.5 s per document on CPU (text PDF ~0.05 s, scanned page ~1.9 s). Remaining
+errors are OCR misreads on noisy scans (e.g. a quantity "1" read as "BE"), which validation then flags for
+review. The dataset is synthetic; real invoices will score lower. See Limitations in the report.
+
+## Repository layout
+
+```
+backend/
+  app/ ingestion/ extraction/ api/   FastAPI app, parsers, extractors, routes
+       validation.py duplicates.py search.py embeddings.py pipeline.py jobs.py worker.py models.py
+  eval/ generate_samples.py evaluate.py
+  tests/
+frontend/  Next.js 14 app (app/, components/, lib/), Playwright e2e/
+samples/           development set: 32 files + ground_truth/*.json + manifest.json
+samples_holdout/   held-out set: 36 files
+docs/  architecture.md  EVALUATION.md  PROMPTS.md
+demo/walkthrough.webm
+docker-compose.yml  .env.example
+```
+
+## Design decisions and trade-offs
+
+- **Rules first, LLM optional.** The brief required no paid keys. Layout-aware rules are fast (well under a
+  second per text PDF), deterministic, explainable and testable; their weak spot is layouts unlike anything
+  seen, which is exactly where the optional LLM pass helps. The quality guard keeps the LLM from overriding an
+  invoice whose numbers already reconcile.
+- **Arithmetic as a self-check.** Because totals must reconcile, the validation rules double as an extraction
+  confidence signal; documents that don't reconcile go to a human instead of silently into the ledger.
+- **Postgres for everything searchable.** One database for records, full-text and vectors keeps operations
+  simple and makes hybrid search a single round-trip per mode.
+- **RQ `SimpleWorker`.** Jobs run in the worker process (no fork per job) so the embedding model is loaded
+  once; torch also deadlocks in forked children. Scale out by running more worker containers
+  (`docker compose up --scale worker=3`). A restarted worker re-queues documents left in `processing`.
+- **Corrections are first-class.** Every field change is stored with old/new values, reviewer and note; a
+  corrected invoice is re-validated, re-checked for duplicates and re-indexed so search reflects the fix.
+
+## Limitations / next steps
+
+- Evaluation data is synthetic (see the report). Next step: label a sample of real invoices.
+- Multi-invoice documents (several invoices in one PDF) are treated as one invoice.
+- No authentication; the reviewer name is free text. Add auth + roles before real use.
+- Corrections could be fed back as few-shot examples for the LLM pass, or to learn vendor-specific templates.

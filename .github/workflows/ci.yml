@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend tests + evaluation
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: careguide, POSTGRES_PASSWORD: careguide, POSTGRES_DB: careguide_test}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U careguide" --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults: {run: {working-directory: backend}}
+    env:
+      DATABASE_URL: postgresql+psycopg://careguide:careguide@localhost:5432/careguide_test
+      EMBEDDING_BACKEND: hash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: backend/requirements*.txt}
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng poppler-utils fonts-dejavu-core
+      - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-dev.txt
+      - name: pytest
+        run: python -m pytest -q
+      - name: Evaluation (fails if accuracy regresses)
+        run: |
+          python -m eval.evaluate --report /tmp/EVALUATION.md --json /tmp/eval.json
+          python - <<'PY'
+          import json
+          d = json.load(open("/tmp/eval.json"))
+          for name, v in d.items():
+              s = v["summary"]
+              print(name, s["micro"], s["line_items"]["recall"])
+              assert s["micro"]["recall"] >= 0.95 and s["line_items"]["recall"] >= 0.9, name
+              assert s["duplicates"]["recall"] == 1.0 and s["validation"]["recall"] == 1.0, name
+          PY
+
+  e2e:
+    name: Playwright smoke test
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_USER: careguide, POSTGRES_PASSWORD: careguide, POSTGRES_DB: careguide}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U careguide" --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+psycopg://careguide:careguide@localhost:5432/careguide
+      REDIS_URL: redis://localhost:6379/0
+      EMBEDDING_BACKEND: hash
+      STORAGE_DIR: /tmp/storage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip, cache-dependency-path: backend/requirements*.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng poppler-utils
+      - working-directory: backend
+        run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+      - name: Start API and worker
+        working-directory: backend
+        run: |
+          nohup uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
+          nohup python -m app.worker > /tmp/worker.log 2>&1 &
+          timeout 60 bash -c 'until curl -fs localhost:8000/api/health; do sleep 1; done'
+      - name: Build and start web
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          nohup npm start > /tmp/web.log 2>&1 &
+          timeout 60 bash -c 'until curl -fs localhost:3000 > /dev/null; do sleep 1; done'
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium && npm run e2e
+      - if: failure()
+        run: tail -n 100 /tmp/api.log /tmp/worker.log /tmp/web.log
+
+  docker:
+    name: docker compose (clean build + end-to-end check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Upload a scanned invoice through the API and wait for the worker
+        run: |
+          id=$(curl -fs -F files=@samples/files/11_classic_scanned.pdf localhost:8000/api/documents | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["document_id"])')
+          timeout 180 bash -c "until curl -fs localhost:8000/api/documents/$id | grep -qE '\"status\":\"(processed|needs_review)\"'; do sleep 2; done"
+          curl -fs localhost:8000/api/documents/$id/json
+          curl -fs "localhost:8000/api/search?q=invoice&mode=semantic" | head -c 400
+          curl -fs localhost:3000 | grep -q "Document Intelligence"
+      - if: failure()
+        run: docker compose logs --tail 100

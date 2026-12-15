@@ -20,13 +20,21 @@ async function caption(page: Page, text: string, ms = 2200) {
   await page.waitForTimeout(ms);
 }
 
+const API = process.env.API_URL || "http://localhost:8000";
+
+test.beforeAll(async ({ request }) => {
+  // start from an empty document list so the recording is reproducible
+  const docs = await (await request.get(`${API}/api/documents`)).json();
+  for (const d of docs) await request.delete(`${API}/api/documents/${d.id}`);
+});
+
 test("walkthrough", async ({ page }) => {
   await page.goto("/");
   await caption(page, "CareGuide Document Intelligence: upload invoices in any format", 3000);
 
   await page.getByTestId("file-input").setInputFiles([
     "01_classic.pdf", "12_modern_scanned.pdf", "18_minimal_photo.jpg", "21_xlsx.xlsx", "24_csv-export.csv",
-    "27_classic_badtotal.pdf", "30_dup_exact_copy.pdf", "32_dup_export.csv", "05_minimal.pdf",
+    "05_minimal.pdf", "27_classic_badtotal.pdf", "30_dup_exact_copy.pdf", "32_dup_export.csv",
   ].map((f) => path.join(SAMPLES, f)));
   await caption(page, "Text PDF, scanned PDF, phone photo, Excel and CSV: each upload returns a job id and is processed by the background worker", 3500);
   await expect(page.locator('[data-status="queued"], [data-status="processing"]')).toHaveCount(0, { timeout: 180_000 });
