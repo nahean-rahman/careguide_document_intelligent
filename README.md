@@ -13,7 +13,7 @@ provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_AP
 
 | | |
 |---|---|
-| **Live demo** | **https://careguide-document-intelligence.vercel.app** (web on Vercel, API on Render's free plan: the first request after 15 idle minutes takes about a minute while the API wakes up). API docs: https://careguide-api-6qfv.onrender.com/docs |
+| **Live demo** | **https://careguide-document-intelligence.vercel.app** (web on Vercel, API on Render's free plan: after 15 idle minutes the first request takes about a minute while the API wakes up). API docs: https://careguide-api-6qfv.onrender.com/docs |
 | Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
 | Measured accuracy | [`docs/EVALUATION.md`](docs/EVALUATION.md): 68 labelled invoices, field-level precision/recall, line items, validation, duplicates |
 | Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
@@ -57,8 +57,7 @@ rule-based result, so a bad key or a slow model never blocks processing.
 
 ## Live demo hosting (free tiers)
 
-The live demo runs the web app on Vercel (`frontend/`, `NEXT_PUBLIC_API_URL` set to the API URL) and the API on a
-free Render web service built from [`backend/Dockerfile.render`](backend/Dockerfile.render), with Render's free
+The live demo runs the web app on Vercel (`frontend/`) and the API on a free Render web service built from [`backend/Dockerfile.render`](backend/Dockerfile.render), with Render's free
 Postgres (pgvector). A free instance has 512 MB of memory, so that image switches three settings:
 
 - `EMBEDDING_BACKEND=onnx`: the same all-MiniLM-L6-v2 model run with onnxruntime instead of torch. The vectors are
@@ -68,8 +67,11 @@ Postgres (pgvector). A free instance has 512 MB of memory, so that image switche
 - `STORE_FILES_IN_DB=true`: each upload is also stored in Postgres, because the instance's disk is wiped whenever it
   sleeps; missing files are restored on first use.
 
-Tested locally capped at 512 MB: all 32 samples processed with a peak of 406 MB. Limits of the free demo: the API
-sleeps after 15 idle minutes, the free database expires after 30 days, and anyone with the link can upload or
+The browser only talks to the Vercel address: Vercel forwards `/api/*` to Render (`NEXT_PUBLIC_API_URL=same-origin`
+and `API_PROXY_TARGET=<render url>` on the Vercel project), so networks that block or slow `onrender.com` still work.
+
+Tested locally capped at 512 MB: all 32 samples processed with a peak of 406 MB. Limits of the free demo: the API sleeps after 15 idle
+minutes, the free database expires after 30 days, and anyone with the link can upload or
 delete documents (there is no login).
 
 ## Hosted demo (one container)
