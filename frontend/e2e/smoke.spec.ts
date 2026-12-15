@@ -69,3 +69,28 @@ test("error paths: unsupported type is rejected, corrupt file is marked failed",
   await expect(page.getByText("could not be opened as a PDF")).toBeVisible();
   await expect(page.getByText("No preview: the file could not be opened")).toBeVisible();
 });
+
+test.describe("phone width", () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+  test("documents list and review screen fit a 375 px phone", async ({ page }) => {
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+    const card = page.getByTestId("document-card").first();
+    await expect(card).toBeVisible(); // cards replace the table on phones
+    await expect(page.getByTestId("documents-table")).toBeHidden();
+    expect(await fits()).toBeLessThanOrEqual(0);
+    // tap targets in the header are at least 44 px tall on touch screens
+    const nav = await page.getByRole("link", { name: "Search" }).boundingBox();
+    expect(nav!.height).toBeGreaterThanOrEqual(44);
+
+    await card.getByRole("link").click();
+    await expect(page).toHaveURL(/\/documents\//);
+    await expect(page.getByRole("link", { name: "← Documents" })).toBeVisible();
+    expect(await fits()).toBeLessThanOrEqual(0);
+
+    await page.goto("/search");
+    expect(await fits()).toBeLessThanOrEqual(0);
+  });
+});

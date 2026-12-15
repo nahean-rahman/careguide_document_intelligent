@@ -11,3 +11,12 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .input { @apply w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500; }
 .label { @apply mb-1 block text-xs font-medium text-slate-600; }
 mark { @apply rounded-sm bg-amber-100 px-0.5 text-inherit; }
+
+/* Touch screens: controls at least 44px high (finger-sized), inputs at 16px so iOS doesn't zoom
+   the page when one is focused, and inline links in lists padded into a usable target. */
+@media (pointer: coarse) {
+  button, [role="radio"], .btn, nav a, .tap { min-height: 44px; }
+  .input { min-height: 44px; font-size: 16px; }
+  .tap-link { padding-top: 10px; padding-bottom: 10px; }
+  .tap { min-width: 44px; }
+}

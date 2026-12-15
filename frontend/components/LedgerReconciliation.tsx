@@ -25,7 +25,21 @@ export default function LedgerReconciliation({ id, refreshKey }: { id: string; r
           </div>
         ))}
       </div>
-      <div className="card overflow-x-auto">
+      <ul className="card divide-y divide-slate-100 md:hidden" data-testid="ledger-cards">
+        {rec.rows.map((r) => (
+          <li key={r.row} className="px-4 py-3 text-sm" data-testid="ledger-card" data-status={r.status}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate"><span className="mr-1.5 tabular-nums text-slate-400">#{r.row}</span><span className="font-mono text-xs">{r.invoice_number ?? "—"}</span></span>
+              <span className="shrink-0 tabular-nums">{money(r.total, r.currency)}</span>
+            </div>
+            <p className="truncate text-slate-600">{r.vendor_name ?? "—"}</p>
+            <p className={`mt-1 text-xs font-medium ${TONE[r.status]}`}>{LABEL[r.status]}</p>
+            {r.differences.map((d) => <p key={d.field} className="text-xs text-slate-600">{d.label}: invoice {d.this ?? "—"}, ledger {d.other ?? "—"}</p>)}
+            {r.document_id && <Link className="tap-link inline-block break-all text-xs text-brand-700 hover:underline" href={`/documents/${r.document_id}`}>{r.filename}</Link>}
+          </li>
+        ))}
+      </ul>
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full min-w-[560px] text-sm">
           <thead className="bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
             <tr><th className="px-3 py-2">Row</th><th className="px-3 py-2">Invoice #</th><th className="px-3 py-2">Vendor</th>
@@ -41,7 +55,7 @@ export default function LedgerReconciliation({ id, refreshKey }: { id: string; r
                 <td className="px-3 py-2 text-xs">
                   <span className={`font-medium ${TONE[r.status]}`}>{LABEL[r.status]}</span>
                   {r.differences.map((d) => <span key={d.field} className="block text-slate-600">{d.label}: invoice {d.this ?? "—"}, ledger {d.other ?? "—"}</span>)}
-                  {r.document_id && <Link className="block text-brand-700 hover:underline" href={`/documents/${r.document_id}`}>{r.filename}</Link>}
+                  {r.document_id && <Link className="tap-link block text-brand-700 hover:underline" href={`/documents/${r.document_id}`}>{r.filename}</Link>}
                 </td>
               </tr>
             ))}
@@ -54,7 +68,7 @@ export default function LedgerReconciliation({ id, refreshKey }: { id: string; r
           <ul className="mt-2 space-y-1 text-sm">
             {rec.not_in_ledger.map((i) => (
               <li key={i.document_id} data-testid="not-in-ledger">
-                <Link className="text-brand-700 hover:underline" href={`/documents/${i.document_id}`}>{i.filename}</Link>
+                <Link className="tap-link inline-block break-all text-brand-700 hover:underline" href={`/documents/${i.document_id}`}>{i.filename}</Link>
                 <span className="text-slate-500"> · {i.invoice_number ?? "no number"} · {i.vendor_name ?? "unknown vendor"} · {i.total ?? "—"}</span>
               </li>
             ))}

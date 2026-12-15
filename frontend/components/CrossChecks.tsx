@@ -26,7 +26,7 @@ export default function CrossChecks({ checks }: { checks: CrossCheck[] }) {
                   <span className={`mr-2 font-medium ${c.status === "match" ? "text-emerald-700" : "text-rose-700"}`}>
                     {c.status === "match" ? "Matches" : "Doesn't match"}
                   </span>
-                  <Link href={`/documents/${c.source_document_id}`} className="text-brand-700 hover:underline">{c.source_filename}</Link>
+                  <Link href={`/documents/${c.source_document_id}`} className="tap-link inline-block break-all text-brand-700 hover:underline">{c.source_filename}</Link>
                   {c.source_kind === "ledger" && c.ledger_row ? <span className="text-slate-500"> · ledger row {c.ledger_row}</span> : null}
                 </span>
                 <span className="text-xs text-slate-500">

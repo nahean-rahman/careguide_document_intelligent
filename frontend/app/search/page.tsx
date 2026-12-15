@@ -67,7 +67,7 @@ export default function SearchPage() {
             {results.map((r) => (
               <li key={r.document_id} className="card p-4 hover:border-slate-300">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={`/documents/${r.document_id}`} className="font-medium text-brand-700 hover:underline">
+                  <Link href={`/documents/${r.document_id}`} className="tap-link font-medium text-brand-700 hover:underline">
                     {r.vendor_name ?? "Unknown vendor"} <span className="font-mono text-sm text-slate-500">{r.invoice_number}</span>
                   </Link>
                   <div className="flex items-center gap-3 text-sm">

@@ -168,9 +168,9 @@ export default function ReviewPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/" className="text-sm text-slate-500 hover:text-slate-800">← Documents</Link>
+          <Link href="/" className="tap-link inline-block text-sm text-slate-500 hover:text-slate-800">← Documents</Link>
           <h1 className="mt-1 flex flex-wrap items-center gap-3 text-xl font-semibold">
-            <span className="truncate">{doc.filename}</span><StatusBadge status={doc.status} />
+            <span className="min-w-0 break-all sm:truncate">{doc.filename}</span><StatusBadge status={doc.status} />
           </h1>
           <p className="mt-1 text-xs text-slate-500">
             {doc.file_type.toUpperCase()} · {doc.size_bytes < 1024 ? `${doc.size_bytes} B` : `${(doc.size_bytes / 1024).toFixed(0)} KB`} · parsed with {doc.parse_method ?? "—"}
@@ -228,7 +228,7 @@ export default function ReviewPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section className="card flex min-h-[420px] min-w-0 flex-col overflow-hidden lg:min-h-[640px]">
+        <section className={`card flex min-w-0 flex-col overflow-hidden lg:h-auto lg:min-h-[640px] ${isPdf || isImage ? "h-[70vh] min-h-[360px]" : "max-h-[70vh] min-h-[200px]"}`}>
           <div className="flex gap-1 border-b border-slate-200 px-3 py-2 text-sm">
             {(["preview", "text"] as const).map((t) => (
               <button key={t} onClick={() => setTab(t)}
@@ -248,7 +248,7 @@ export default function ReviewPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={i} src={api.previewUrl(doc.id, i + 1)} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={`Page ${i + 1} of the original document`} className="mx-auto max-w-full bg-white shadow" />
               ))}
-              <p className="text-center text-xs"><a className="text-brand-700 hover:underline" href={api.fileUrl(doc.id)} target="_blank" rel="noreferrer">Open original file</a></p>
+              <p className="text-center text-xs"><a className="tap-link inline-block text-brand-700 hover:underline" href={api.fileUrl(doc.id)} target="_blank" rel="noreferrer">Open original file</a></p>
             </div>
           )}
           {(tab === "text" || (!isPdf && !isImage)) && (
@@ -256,7 +256,8 @@ export default function ReviewPage() {
           )}
         </section>
 
-        <section className="min-w-0 space-y-4">
+        {/* on phones, ledger and bundle results come first; the original is still one scroll away */}
+        <section className={`min-w-0 space-y-4 ${doc.kind === "ledger" || doc.kind === "bundle" ? "order-first lg:order-none" : ""}`}>
           {doc.kind === "ledger" ? (
             <LedgerReconciliation id={doc.id} refreshKey={`${doc.status}:${doc.processed_at}`} />
           ) : doc.kind === "bundle" ? (
@@ -313,7 +314,7 @@ export default function ReviewPage() {
                                 value={s(it[k])} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
                             </td>
                           ))}
-                          <td><button type="button" aria-label={`Remove line ${i + 1}`} className="btn-ghost px-2 py-1 text-slate-400 hover:text-rose-700"
+                          <td><button type="button" aria-label={`Remove line ${i + 1}`} className="tap btn-ghost px-2 py-1 text-slate-400 hover:text-rose-700"
                             onClick={() => setItems(items.filter((_, j) => j !== i))}>×</button></td>
                         </tr>
                       ))}
