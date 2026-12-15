@@ -8,17 +8,18 @@ app_port: 7860
 pinned: false
 ---
 
-# Live demo: one container on Hugging Face Spaces (free CPU tier)
+# Live demo: one container on Hugging Face Spaces
 
 The whole stack (Postgres + pgvector, Redis, FastAPI, RQ worker, Next.js) runs in a single container, built
 from [`Dockerfile`](Dockerfile). Nine sample invoices are uploaded on start. Data is kept in `/tmp`, so it resets
-when the Space restarts or sleeps (free Spaces sleep after 48 h without visitors and wake on the next visit).
+when the Space restarts or sleeps. Note: as of December 2026 Hugging Face hosts Docker Spaces only for PRO
+accounts; free accounts can create static Spaces only.
 
 ## Deploy (about 5 minutes of your time, then a 10-15 minute first build)
 
-1. Create a free account at huggingface.co and an access token with **write** scope
+1. Create an account at huggingface.co (PRO plan needed for Docker Spaces) and an access token with **write** scope
    (Settings → Access Tokens).
-2. Create a new Space: **SDK = Docker**, template **Blank**, hardware **CPU basic (free)**, visibility Public.
+2. Create a new Space: **SDK = Docker**, template **Blank**, hardware **CPU basic**, visibility Public.
 3. From the repository root, run:
 
    ```bash
