@@ -97,7 +97,7 @@ erDiagram
     invoices ||--o{ line_items : contains
     invoices ||--o{ corrections : "audit trail"
     documents ||--o{ invoices : "duplicate_of"
-    documents ||--o| document_files : "copy of upload (STORE_FILES_IN_DB)"
+    documents ||--o{ document_file_parts : "copy of upload in 1 MB pieces (STORE_FILES_IN_DB)"
     documents ||--o{ documents : "parent_id: bundle parts"
     documents ||--o{ ledger_entries : "rows of a ledger"
 
@@ -187,9 +187,10 @@ erDiagram
         numeric tax
         numeric total
     }
-    document_files {
+    document_file_parts {
         uuid document_id PK "FK documents.id, ON DELETE CASCADE"
-        bytea data
+        int part PK "0, 1, 2, ..."
+        bytea data "at most 1 MB"
     }
 ```
 

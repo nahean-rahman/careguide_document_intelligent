@@ -90,3 +90,23 @@ def test_onnx_embeddings_are_normalised_and_meaningful(monkeypatch):
     dot = lambda x, y: sum(i * j for i, j in zip(x, y))  # noqa: E731
     assert len(a) == 384 and abs(dot(a, a) - 1) < 1e-4
     assert dot(a, b) > dot(a, c)
+
+
+def test_database_copy_is_stored_in_pieces(client, sample_invoice, tmp_dir, monkeypatch):
+    from sqlalchemy import func, select
+
+    from app import storage
+    from app.config import get_settings
+    from app.db import SessionLocal
+    from app.models import DocumentFilePart
+
+    monkeypatch.setattr(get_settings(), "store_files_in_db", True)
+    monkeypatch.setattr(storage, "CHUNK", 1000)
+    data = _pdf_bytes(sample_invoice, tmp_dir)
+    doc_id = upload(client, "pieces.pdf", data)["document_id"]
+    with SessionLocal() as db:
+        n = db.scalar(select(func.count()).where(DocumentFilePart.document_id == doc_id))
+    assert n == -(-len(data) // 1000) and n > 1
+    next(get_settings().storage_dir.glob(f"{doc_id}_*")).unlink()
+    r = client.get(f"/api/documents/{doc_id}/file")
+    assert r.status_code == 200 and r.content == data

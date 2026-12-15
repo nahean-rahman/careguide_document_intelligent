@@ -98,6 +98,18 @@ class DocumentFile(Base):
     data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
+class DocumentFilePart(Base):
+    """The same copy in 1 MB pieces, one row each, so storing a large upload never needs a large
+    statement (a single 30 MB value was enough to run a 256 MB database out of memory)."""
+
+    __tablename__ = "document_file_parts"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True)
+    part: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
 class Invoice(Base):
     __tablename__ = "invoices"
 

@@ -139,9 +139,11 @@ Matching words are highlighted. Click a result to open it.
 
 - **Public, no login.** Anyone with the link can see, upload, change or delete documents. Upload only sample or
   test invoices, never real patient or payment data.
-- **Sample data.** The demo starts with 9 synthetic sample invoices, including a wrong total, a scan, a photo,
-  a spreadsheet and duplicates. The 32 samples are in the repository's `samples/files/` folder if you want to
-  try more.
+- **Sample data.** The demo starts with synthetic samples: 9 invoices (a wrong total, a scan, a photo, a
+  spreadsheet and duplicates), the cross verification set (6 invoices, two supplier statements, a CSV export
+  and a ledger: open `ledger.xlsx`, `invoice_2_modern.pdf` or the **Cross-check mismatch** filter) and
+  `bundle_8_invoices.pdf`, a 10-page PDF split into 8 invoices. More samples are in the repository's
+  `samples/` folders.
 - **First load after a quiet spell.** The API runs on a free server that sleeps after 15 minutes without
   visitors. The first request after that takes about a minute; after that it is fast.
 - **Small free server.** The demo API has 512 MB of memory and one worker, so it accepts files up to 50 MB and
