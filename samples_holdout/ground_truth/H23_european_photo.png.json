@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Silverline Elder Care Pvt Ltd",
+  "invoice_number": "91635",
+  "invoice_date": "2025-02-28",
+  "due_date": "2025-03-15",
+  "currency": "EUR",
+  "subtotal": "1394.13",
+  "tax": "209.12",
+  "total": "1603.25",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "3",
+      "unit_price": "194.24",
+      "amount": "582.72"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "12.76",
+      "amount": "12.76"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "4",
+      "unit_price": "18.68",
+      "amount": "74.72"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "1",
+      "unit_price": "52.13",
+      "amount": "52.13"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "10",
+      "unit_price": "67.18",
+      "amount": "671.80"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "european"
+}

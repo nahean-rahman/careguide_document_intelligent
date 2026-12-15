@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "INV2025-9269",
+  "invoice_date": "2025-02-11",
+  "due_date": "2025-02-25",
+  "currency": "BDT",
+  "subtotal": "913.90",
+  "tax": "91.39",
+  "total": "1105.29",
+  "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "10",
+      "unit_price": "8.79",
+      "amount": "87.90"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "10",
+      "unit_price": "82.60",
+      "amount": "826.00"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "stacked"
+}

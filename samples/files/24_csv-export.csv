@@ -1,0 +1,7 @@
+invoice_number,vendor,invoice_date,due_date,customer,currency,description,qty,unit_price,line_total,subtotal,tax,invoice_total
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Blood test panel,10,26.26,262.60,1832.27,0.00,1832.27
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Wheelchair rental (monthly),10,89.01,890.10,1832.27,0.00,1832.27
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Physiotherapy session,3,46.11,138.33,1832.27,0.00,1832.27
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Disposable gloves (box of 100),2,13.65,27.30,1832.27,0.00,1832.27
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Home nursing visit,5,45.86,229.30,1832.27,0.00,1832.27
+40327,Evergreen Mobility Aids Co.,2024-05-01,2024-05-31,St. Anne Care Home,BDT,Glucose test strips (50),12,23.72,284.64,1832.27,0.00,1832.27

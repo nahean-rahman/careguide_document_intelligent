@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "BL/2024-1113",
+  "invoice_date": "2024-06-03",
+  "due_date": "2024-07-18",
+  "currency": "BDT",
+  "subtotal": "159040.42",
+  "tax": "0.00",
+  "total": "159040.42",
+  "bill_to": "Harborview Rehab Center",
+  "line_items": [
+    {
+      "description": "Telehealth consultation",
+      "quantity": "5",
+      "unit_price": "7274.00",
+      "amount": "36370.00"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "12",
+      "unit_price": "5258.00",
+      "amount": "63096.00"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "8",
+      "unit_price": "7425.00",
+      "amount": "59400.00"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "1",
+      "unit_price": "150.28",
+      "amount": "150.28"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "24.14",
+      "amount": "24.14"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "classic"
+}

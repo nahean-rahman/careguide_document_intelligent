@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "77947",
+  "invoice_date": "2025-07-10",
+  "due_date": "2025-07-25",
+  "currency": "EUR",
+  "subtotal": "298.70",
+  "tax": "22.40",
+  "total": "321.10",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "4",
+      "unit_price": "31.16",
+      "amount": "124.64"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "1",
+      "unit_price": "174.06",
+      "amount": "174.06"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "european"
+}

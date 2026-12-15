@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "35879",
+  "invoice_date": "2025-02-02",
+  "due_date": "2025-03-19",
+  "currency": "USD",
+  "subtotal": "569.58",
+  "tax": "28.48",
+  "total": "598.06",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "1",
+      "unit_price": "136.10",
+      "amount": "136.10"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "4",
+      "unit_price": "26.89",
+      "amount": "107.56"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "1",
+      "unit_price": "59.32",
+      "amount": "59.32"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "5",
+      "unit_price": "53.32",
+      "amount": "266.60"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "modern"
+}

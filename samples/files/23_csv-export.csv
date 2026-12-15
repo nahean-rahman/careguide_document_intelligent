@@ -1,0 +1,6 @@
+invoice_number,vendor,invoice_date,due_date,customer,currency,description,qty,unit_price,line_total,subtotal,tax,invoice_total
+CG-2024-4865,BlueRiver Laboratory Services,2024-03-19,2024-05-03,Mrs. Ayesha Rahman,BDT,Telehealth consultation,1,74.12,74.12,1742.64,174.26,1916.90
+CG-2024-4865,BlueRiver Laboratory Services,2024-03-19,2024-05-03,Mrs. Ayesha Rahman,BDT,Wheelchair rental (monthly),4,94.87,379.48,1742.64,174.26,1916.90
+CG-2024-4865,BlueRiver Laboratory Services,2024-03-19,2024-05-03,Mrs. Ayesha Rahman,BDT,Home nursing visit,2,36.02,72.04,1742.64,174.26,1916.90
+CG-2024-4865,BlueRiver Laboratory Services,2024-03-19,2024-05-03,Mrs. Ayesha Rahman,BDT,Oxygen concentrator rental,10,114.03,1140.30,1742.64,174.26,1916.90
+CG-2024-4865,BlueRiver Laboratory Services,2024-03-19,2024-05-03,Mrs. Ayesha Rahman,BDT,Blood test panel,1,76.70,76.70,1742.64,174.26,1916.90

@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Silverline Elder Care Pvt Ltd",
+  "invoice_number": "CG-2024-8423",
+  "invoice_date": "2024-11-28",
+  "due_date": "2025-01-12",
+  "currency": "INR",
+  "subtotal": "2276.49",
+  "tax": "113.82",
+  "total": "2390.31",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Caregiver hours",
+      "quantity": "1",
+      "unit_price": "23.51",
+      "amount": "23.51"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "2",
+      "unit_price": "46.09",
+      "amount": "92.18"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "12",
+      "unit_price": "175.28",
+      "amount": "2103.36"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "39.95",
+      "amount": "39.95"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "1",
+      "unit_price": "17.49",
+      "amount": "17.49"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "xlsx",
+  "layout": "xlsx"
+}

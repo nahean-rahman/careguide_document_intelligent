@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "55536",
+  "invoice_date": "2024-06-23",
+  "due_date": "2024-07-08",
+  "currency": "BDT",
+  "subtotal": "59390.04",
+  "tax": "4454.25",
+  "total": "63844.29",
+  "bill_to": "Harborview Rehab Center",
+  "line_items": [
+    {
+      "description": "Physiotherapy session",
+      "quantity": "12",
+      "unit_price": "50.91",
+      "amount": "610.92"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "4",
+      "unit_price": "13873.00",
+      "amount": "55492.00"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "12",
+      "unit_price": "134.11",
+      "amount": "1609.32"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "10",
+      "unit_price": "167.78",
+      "amount": "1677.80"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "receipt"
+}

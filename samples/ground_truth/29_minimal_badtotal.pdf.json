@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "85272",
+  "invoice_date": "2024-04-03",
+  "due_date": "2024-04-18",
+  "currency": "INR",
+  "subtotal": "97786.44",
+  "tax": "14667.97",
+  "total": "112554.41",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Blood test panel",
+      "quantity": "3",
+      "unit_price": "21.64",
+      "amount": "64.92"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "8",
+      "unit_price": "19.84",
+      "amount": "158.72"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "12",
+      "unit_price": "79.40",
+      "amount": "952.80"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "5",
+      "unit_price": "19322.00",
+      "amount": "96610.00"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "minimal"
+}

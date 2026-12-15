@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "BL/2025-5125",
+  "invoice_date": "2025-04-30",
+  "due_date": "2025-06-14",
+  "currency": "BDT",
+  "subtotal": "1938.41",
+  "tax": "193.84",
+  "total": "2132.25",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "10",
+      "unit_price": "45.87",
+      "amount": "458.70"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "12",
+      "unit_price": "77.53",
+      "amount": "930.36"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "1",
+      "unit_price": "21.08",
+      "amount": "21.08"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "4",
+      "unit_price": "55.53",
+      "amount": "222.12"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "4",
+      "unit_price": "72.60",
+      "amount": "290.40"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "15.75",
+      "amount": "15.75"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "receipt"
+}

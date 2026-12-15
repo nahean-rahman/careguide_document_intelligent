@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "BL/2025-4719",
+  "invoice_date": "2025-02-18",
+  "due_date": "2025-04-04",
+  "currency": "EUR",
+  "subtotal": "1388.85",
+  "tax": "277.77",
+  "total": "1666.62",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Home nursing visit",
+      "quantity": "4",
+      "unit_price": "70.28",
+      "amount": "281.12"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "9.13",
+      "amount": "18.26"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "1",
+      "unit_price": "198.99",
+      "amount": "198.99"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "8",
+      "unit_price": "111.31",
+      "amount": "890.48"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "european"
+}

@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "BL/2024-8123",
+  "invoice_date": "2024-07-02",
+  "due_date": "2024-08-16",
+  "currency": "GBP",
+  "subtotal": "35078.40",
+  "tax": "1753.92",
+  "total": "36832.32",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "5",
+      "unit_price": "65.96",
+      "amount": "329.80"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "2",
+      "unit_price": "17353.00",
+      "amount": "34706.00"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "2",
+      "unit_price": "21.30",
+      "amount": "42.60"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-export",
+  "layout": "csv-export"
+}

@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "CG-2025-5927",
+  "invoice_date": "2025-02-02",
+  "due_date": "2025-03-19",
+  "currency": "INR",
+  "subtotal": "930.88",
+  "tax": "0.00",
+  "total": "930.88",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "3",
+      "unit_price": "86.57",
+      "amount": "259.71"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "4",
+      "unit_price": "133.66",
+      "amount": "534.64"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "2",
+      "unit_price": "25.95",
+      "amount": "51.90"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "1",
+      "unit_price": "84.63",
+      "amount": "84.63"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "stacked"
+}

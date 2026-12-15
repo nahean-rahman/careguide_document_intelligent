@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Evergreen Mobility Aids Co.",
+  "invoice_number": "INV-2025-7540",
+  "invoice_date": "2025-03-31",
+  "due_date": "2025-04-15",
+  "currency": "INR",
+  "subtotal": "8077.32",
+  "tax": "1615.46",
+  "total": "9692.78",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "12",
+      "unit_price": "104.86",
+      "amount": "1258.32"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "3",
+      "unit_price": "2273.00",
+      "amount": "6819.00"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "receipt"
+}

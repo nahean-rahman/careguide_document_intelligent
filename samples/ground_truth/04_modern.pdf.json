@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "CG-2025-9102",
+  "invoice_date": "2025-08-14",
+  "due_date": "2025-08-29",
+  "currency": "BDT",
+  "subtotal": "4520.06",
+  "tax": "678.01",
+  "total": "5198.07",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "1",
+      "unit_price": "120.64",
+      "amount": "120.64"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "3522.00",
+      "amount": "3522.00"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "4",
+      "unit_price": "71.19",
+      "amount": "284.76"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "8",
+      "unit_price": "57.02",
+      "amount": "456.16"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "10",
+      "unit_price": "13.65",
+      "amount": "136.50"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "modern"
+}

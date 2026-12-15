@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "CG-2024-1841",
+  "invoice_date": "2024-09-13",
+  "due_date": "2024-10-13",
+  "currency": "BDT",
+  "subtotal": "2975.04",
+  "tax": "446.26",
+  "total": "3421.30",
+  "bill_to": "Mr. Daniel Okafor",
+  "line_items": [
+    {
+      "description": "Home nursing visit",
+      "quantity": "12",
+      "unit_price": "80.14",
+      "amount": "961.68"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "12",
+      "unit_price": "167.78",
+      "amount": "2013.36"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "minimal"
+}

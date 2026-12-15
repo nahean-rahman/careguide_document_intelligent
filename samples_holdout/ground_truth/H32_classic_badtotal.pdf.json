@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Silverline Elder Care Pvt Ltd",
+  "invoice_number": "BL/2024-7586",
+  "invoice_date": "2024-02-19",
+  "due_date": "2024-04-04",
+  "currency": "INR",
+  "subtotal": "9429.54",
+  "tax": "0.00",
+  "total": "9439.54",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Caregiver hours",
+      "quantity": "10",
+      "unit_price": "19.08",
+      "amount": "190.80"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "34.81",
+      "amount": "417.72"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "1",
+      "unit_price": "90.23",
+      "amount": "90.23"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "1",
+      "unit_price": "7334.00",
+      "amount": "7334.00"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "12",
+      "unit_price": "115.57",
+      "amount": "1386.84"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "9.95",
+      "amount": "9.95"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "classic"
+}

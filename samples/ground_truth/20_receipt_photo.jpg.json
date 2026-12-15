@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "BL/2024-3392",
+  "invoice_date": "2024-09-07",
+  "due_date": "2024-09-21",
+  "currency": "USD",
+  "subtotal": "37699.96",
+  "tax": "0.00",
+  "total": "37699.96",
+  "bill_to": "Harborview Rehab Center",
+  "line_items": [
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "5",
+      "unit_price": "7497.00",
+      "amount": "37485.00"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "8",
+      "unit_price": "26.87",
+      "amount": "214.96"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "receipt"
+}

@@ -1,0 +1,265 @@
+{
+  "seed": 2026,
+  "templates": [
+    "stacked",
+    "classic",
+    "modern",
+    "minimal",
+    "european",
+    "receipt"
+  ],
+  "files": [
+    {
+      "file": "H01_stacked.pdf",
+      "format": "pdf-text",
+      "layout": "stacked",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H02_stacked.pdf",
+      "format": "pdf-text",
+      "layout": "stacked",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H03_classic.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H04_classic.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H05_modern.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H06_modern.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H07_minimal.pdf",
+      "format": "pdf-text",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H08_minimal.pdf",
+      "format": "pdf-text",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H09_european.pdf",
+      "format": "pdf-text",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H10_european.pdf",
+      "format": "pdf-text",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H11_receipt.pdf",
+      "format": "pdf-text",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H12_receipt.pdf",
+      "format": "pdf-text",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H13_stacked_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "stacked",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H14_classic_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H15_modern_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H16_minimal_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H17_european_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H18_receipt_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H19_stacked_photo.png",
+      "format": "image",
+      "layout": "stacked",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H20_classic_photo.jpg",
+      "format": "image",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H21_modern_photo.png",
+      "format": "image",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H22_minimal_photo.jpg",
+      "format": "image",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H23_european_photo.png",
+      "format": "image",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H24_receipt_photo.jpg",
+      "format": "image",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H25_xlsx.xlsx",
+      "format": "xlsx",
+      "layout": "xlsx",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H26_xlsx.xlsx",
+      "format": "xlsx",
+      "layout": "xlsx",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H27_csv-export.csv",
+      "format": "csv-export",
+      "layout": "csv-export",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H28_csv-export.csv",
+      "format": "csv-export",
+      "layout": "csv-export",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H29_csv-form.csv",
+      "format": "csv-form",
+      "layout": "csv-form",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H30_csv-form.csv",
+      "format": "csv-form",
+      "layout": "csv-form",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H31_stacked_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "stacked",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H32_classic_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H33_modern_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "H34_dup_exact_copy.pdf",
+      "format": "pdf-text",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "H01_stacked.pdf"
+    },
+    {
+      "file": "H35_dup_rescan.png",
+      "format": "image",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "H03_classic.pdf"
+    },
+    {
+      "file": "H36_dup_export.csv",
+      "format": "csv-export",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "H05_modern.pdf"
+    }
+  ]
+}

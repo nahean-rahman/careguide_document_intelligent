@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "INV2025-4361",
+  "invoice_date": "2025-02-15",
+  "due_date": "2025-03-17",
+  "currency": "INR",
+  "subtotal": "12848.74",
+  "tax": "1284.87",
+  "total": "14133.61",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "10",
+      "unit_price": "125.85",
+      "amount": "1258.50"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "4",
+      "unit_price": "2350.00",
+      "amount": "9400.00"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "2",
+      "unit_price": "73.92",
+      "amount": "147.84"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "12",
+      "unit_price": "170.20",
+      "amount": "2042.40"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "classic"
+}

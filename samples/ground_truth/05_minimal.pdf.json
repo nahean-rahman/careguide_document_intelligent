@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "BL/2025-9378",
+  "invoice_date": "2025-03-01",
+  "due_date": "2025-03-16",
+  "currency": "INR",
+  "subtotal": "311.54",
+  "tax": "46.73",
+  "total": "358.27",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Telehealth consultation",
+      "quantity": "1",
+      "unit_price": "39.43",
+      "amount": "39.43"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "3",
+      "unit_price": "51.97",
+      "amount": "155.91"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "2",
+      "unit_price": "41.52",
+      "amount": "83.04"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "16.58",
+      "amount": "33.16"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "minimal"
+}

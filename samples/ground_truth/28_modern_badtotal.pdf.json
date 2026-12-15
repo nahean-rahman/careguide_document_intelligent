@@ -1,0 +1,35 @@
+{
+  "vendor_name": "BlueRiver Laboratory Services",
+  "invoice_number": "INV2024-9074",
+  "invoice_date": "2024-05-02",
+  "due_date": "2024-05-16",
+  "currency": "USD",
+  "subtotal": "901.65",
+  "tax": "45.08",
+  "total": "971.73",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Telehealth consultation",
+      "quantity": "3",
+      "unit_price": "66.00",
+      "amount": "198.00"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "10",
+      "unit_price": "19.27",
+      "amount": "192.70"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "5",
+      "unit_price": "102.19",
+      "amount": "510.95"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "modern"
+}

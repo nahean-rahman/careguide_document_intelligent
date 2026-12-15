@@ -1,0 +1,236 @@
+{
+  "seed": 7,
+  "templates": [
+    "classic",
+    "modern",
+    "minimal",
+    "european",
+    "receipt"
+  ],
+  "files": [
+    {
+      "file": "01_classic.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "02_classic.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "03_modern.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "04_modern.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "05_minimal.pdf",
+      "format": "pdf-text",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "06_minimal.pdf",
+      "format": "pdf-text",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "07_european.pdf",
+      "format": "pdf-text",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "08_european.pdf",
+      "format": "pdf-text",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "09_receipt.pdf",
+      "format": "pdf-text",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "10_receipt.pdf",
+      "format": "pdf-text",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "11_classic_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "12_modern_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "13_minimal_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "14_european_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "15_receipt_scanned.pdf",
+      "format": "scan-pdf",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "16_classic_photo.jpg",
+      "format": "image",
+      "layout": "classic",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "17_modern_photo.jpg",
+      "format": "image",
+      "layout": "modern",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "18_minimal_photo.jpg",
+      "format": "image",
+      "layout": "minimal",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "19_european_photo.jpg",
+      "format": "image",
+      "layout": "european",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "20_receipt_photo.jpg",
+      "format": "image",
+      "layout": "receipt",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "21_xlsx.xlsx",
+      "format": "xlsx",
+      "layout": "xlsx",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "22_xlsx.xlsx",
+      "format": "xlsx",
+      "layout": "xlsx",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "23_csv-export.csv",
+      "format": "csv-export",
+      "layout": "csv-export",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "24_csv-export.csv",
+      "format": "csv-export",
+      "layout": "csv-export",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "25_csv-form.csv",
+      "format": "csv-form",
+      "layout": "csv-form",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "26_csv-form.csv",
+      "format": "csv-form",
+      "layout": "csv-form",
+      "expected_valid": true,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "27_classic_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "classic",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "28_modern_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "modern",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "29_minimal_badtotal.pdf",
+      "format": "pdf-text",
+      "layout": "minimal",
+      "expected_valid": false,
+      "expected_duplicate_of": null
+    },
+    {
+      "file": "30_dup_exact_copy.pdf",
+      "format": "pdf-text",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "01_classic.pdf"
+    },
+    {
+      "file": "31_dup_rescan.png",
+      "format": "image",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "03_modern.pdf"
+    },
+    {
+      "file": "32_dup_export.csv",
+      "format": "csv-export",
+      "layout": "duplicate",
+      "expected_valid": false,
+      "expected_duplicate_of": "05_minimal.pdf"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "vendor_name": "BlueRiver Laboratory Services",
+  "invoice_number": "INV2024-9089",
+  "invoice_date": "2024-03-27",
+  "due_date": "2024-05-11",
+  "currency": "USD",
+  "subtotal": "1308.98",
+  "tax": "0.00",
+  "total": "1308.98",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "20.09",
+      "amount": "40.18"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "2",
+      "unit_price": "190.20",
+      "amount": "380.40"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "10",
+      "unit_price": "88.84",
+      "amount": "888.40"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "classic"
+}

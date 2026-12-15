@@ -1,0 +1,29 @@
+{
+  "vendor_name": "BlueRiver Laboratory Services",
+  "invoice_number": "BL/2025-4340",
+  "invoice_date": "2025-07-25",
+  "due_date": "2025-08-24",
+  "currency": "BDT",
+  "subtotal": "941.73",
+  "tax": "188.35",
+  "total": "1130.08",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "5",
+      "unit_price": "164.98",
+      "amount": "824.90"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "1",
+      "unit_price": "116.83",
+      "amount": "116.83"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "modern"
+}

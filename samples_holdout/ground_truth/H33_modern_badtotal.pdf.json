@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "INV-2024-9962",
+  "invoice_date": "2024-05-17",
+  "due_date": "2024-07-01",
+  "currency": "GBP",
+  "subtotal": "265.69",
+  "tax": "53.14",
+  "total": "328.83",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Physiotherapy session",
+      "quantity": "1",
+      "unit_price": "53.77",
+      "amount": "53.77"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "4",
+      "unit_price": "52.98",
+      "amount": "211.92"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "modern"
+}

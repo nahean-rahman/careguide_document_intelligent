@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "INV-2024-4420",
+  "invoice_date": "2024-01-28",
+  "due_date": "2024-02-04",
+  "currency": "EUR",
+  "subtotal": "2333.45",
+  "tax": "0.00",
+  "total": "2333.45",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "12",
+      "unit_price": "125.47",
+      "amount": "1505.64"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "4",
+      "unit_price": "19.38",
+      "amount": "77.52"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "3",
+      "unit_price": "23.67",
+      "amount": "71.01"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "4",
+      "unit_price": "169.82",
+      "amount": "679.28"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "stacked"
+}

@@ -1,0 +1,17 @@
+Apex Diagnostics Inc
+"77 Market Ave, Austin, TX"
+
+Invoice No,INV-2024-0910
+Date,19/02/2024
+Due Date,20/03/2024
+Bill To,St. Anne Care Home
+
+Item,Qty,Rate,Amount
+Physiotherapy session,2,60.42,120.84
+Home nursing visit,8,76.85,614.80
+Telehealth consultation,5,60.04,300.20
+Wheelchair rental (monthly),8,135.79,1086.32
+
+,,Subtotal,2122.16
+,,Tax,106.11
+,,Total,2228.27 INR

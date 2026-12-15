@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "63242",
+  "invoice_date": "2025-05-12",
+  "due_date": "2025-05-26",
+  "currency": "BDT",
+  "subtotal": "331.08",
+  "tax": "49.66",
+  "total": "480.74",
+  "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "2",
+      "unit_price": "137.36",
+      "amount": "274.72"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "4",
+      "unit_price": "14.09",
+      "amount": "56.36"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "classic"
+}

@@ -1,0 +1,19 @@
+Medisure Billing Partners
+"41 Gulshan Avenue, Dhaka 1212"
+
+Invoice No,INV2025-2896
+Date,07/01/2025
+Due Date,21/01/2025
+Bill To,Riverside Family Clinic
+
+Item,Qty,Rate,Amount
+Physiotherapy session,2,98.55,197.10
+Disposable gloves (box of 100),10,607.00,6070.00
+Telehealth consultation,5,73.00,365.00
+Medication management review,4,103.86,415.44
+Wound dressing kit,2,18.30,36.60
+Caregiver hours,1,20.65,20.65
+
+,,Subtotal,7104.79
+,,Tax,355.24
+,,Total,7460.03 BDT

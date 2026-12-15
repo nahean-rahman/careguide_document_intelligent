@@ -1,0 +1,47 @@
+{
+  "vendor_name": "BlueRiver Laboratory Services",
+  "invoice_number": "CG-2024-4865",
+  "invoice_date": "2024-03-19",
+  "due_date": "2024-05-03",
+  "currency": "BDT",
+  "subtotal": "1742.64",
+  "tax": "174.26",
+  "total": "1916.90",
+  "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {
+      "description": "Telehealth consultation",
+      "quantity": "1",
+      "unit_price": "74.12",
+      "amount": "74.12"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "4",
+      "unit_price": "94.87",
+      "amount": "379.48"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "2",
+      "unit_price": "36.02",
+      "amount": "72.04"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "10",
+      "unit_price": "114.03",
+      "amount": "1140.30"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "1",
+      "unit_price": "76.70",
+      "amount": "76.70"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-export",
+  "layout": "csv-export"
+}

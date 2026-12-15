@@ -1,0 +1,4 @@
+invoice_number,vendor,invoice_date,due_date,customer,currency,description,qty,unit_price,line_total,subtotal,tax,invoice_total
+INV2025-2250,Apex Diagnostics Inc,2025-05-15,2025-06-29,CareGuide Health Ltd,USD,Mobility assessment,5,166.63,833.15,1636.07,122.71,1758.78
+INV2025-2250,Apex Diagnostics Inc,2025-05-15,2025-06-29,CareGuide Health Ltd,USD,Telehealth consultation,12,40.48,485.76,1636.07,122.71,1758.78
+INV2025-2250,Apex Diagnostics Inc,2025-05-15,2025-06-29,CareGuide Health Ltd,USD,Caregiver hours,12,26.43,317.16,1636.07,122.71,1758.78

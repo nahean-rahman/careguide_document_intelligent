@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Silverline Elder Care Pvt Ltd",
+  "invoice_number": "BL/2025-0478",
+  "invoice_date": "2025-01-07",
+  "due_date": "2025-01-21",
+  "currency": "EUR",
+  "subtotal": "1294.08",
+  "tax": "97.06",
+  "total": "1391.14",
+  "bill_to": "Harborview Rehab Center",
+  "line_items": [
+    {
+      "description": "Physiotherapy session",
+      "quantity": "10",
+      "unit_price": "65.54",
+      "amount": "655.40"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "1",
+      "unit_price": "113.61",
+      "amount": "113.61"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "13.67",
+      "amount": "13.67"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "5",
+      "unit_price": "25.84",
+      "amount": "129.20"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "10",
+      "unit_price": "38.22",
+      "amount": "382.20"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "european"
+}

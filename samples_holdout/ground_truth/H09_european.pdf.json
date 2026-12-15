@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Silverline Elder Care Pvt Ltd",
+  "invoice_number": "INV2025-2940",
+  "invoice_date": "2025-06-16",
+  "due_date": "2025-06-23",
+  "currency": "EUR",
+  "subtotal": "1143.39",
+  "tax": "171.51",
+  "total": "1314.90",
+  "bill_to": "Mr. Daniel Okafor",
+  "line_items": [
+    {
+      "description": "Medication management review",
+      "quantity": "10",
+      "unit_price": "88.22",
+      "amount": "882.20"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "1",
+      "unit_price": "159.67",
+      "amount": "159.67"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "8",
+      "unit_price": "12.69",
+      "amount": "101.52"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "european"
+}

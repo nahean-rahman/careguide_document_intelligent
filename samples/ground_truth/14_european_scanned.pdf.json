@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "INV-2025-3584",
+  "invoice_date": "2025-06-19",
+  "due_date": "2025-07-04",
+  "currency": "EUR",
+  "subtotal": "1173.05",
+  "tax": "0.00",
+  "total": "1173.05",
+  "bill_to": "Green Valley Hospice",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "8",
+      "unit_price": "79.92",
+      "amount": "639.36"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "8",
+      "unit_price": "56.21",
+      "amount": "449.68"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "5",
+      "unit_price": "6.74",
+      "amount": "33.70"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "3",
+      "unit_price": "16.77",
+      "amount": "50.31"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "european"
+}

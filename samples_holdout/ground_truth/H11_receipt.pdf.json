@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "CG-2025-4813",
+  "invoice_date": "2025-02-28",
+  "due_date": "2025-03-30",
+  "currency": "GBP",
+  "subtotal": "1477.94",
+  "tax": "221.69",
+  "total": "1699.63",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Medication management review",
+      "quantity": "2",
+      "unit_price": "106.37",
+      "amount": "212.74"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "10",
+      "unit_price": "126.52",
+      "amount": "1265.20"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "receipt"
+}

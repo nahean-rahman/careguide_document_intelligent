@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Northwind Care Services LLC",
+  "invoice_number": "59328",
+  "invoice_date": "2024-11-23",
+  "due_date": "2025-01-07",
+  "currency": "USD",
+  "subtotal": "13966.62",
+  "tax": "2793.32",
+  "total": "16759.94",
+  "bill_to": "Mr. Daniel Okafor",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "8",
+      "unit_price": "153.80",
+      "amount": "1230.40"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "10",
+      "unit_price": "73.04",
+      "amount": "730.40"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "1",
+      "unit_price": "9031.00",
+      "amount": "9031.00"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "4",
+      "unit_price": "28.03",
+      "amount": "112.12"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "10",
+      "unit_price": "181.31",
+      "amount": "1813.10"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "8",
+      "unit_price": "131.20",
+      "amount": "1049.60"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": "H01_stacked.pdf",
+  "format": "pdf-text",
+  "layout": "duplicate"
+}

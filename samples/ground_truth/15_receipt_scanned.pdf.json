@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "INV2025-5942",
+  "invoice_date": "2025-04-23",
+  "due_date": "2025-05-08",
+  "currency": "GBP",
+  "subtotal": "1770.18",
+  "tax": "0.00",
+  "total": "1770.18",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "10",
+      "unit_price": "21.66",
+      "amount": "216.60"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "3",
+      "unit_price": "53.22",
+      "amount": "159.66"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "12",
+      "unit_price": "116.16",
+      "amount": "1393.92"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "receipt"
+}

@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "CG-2024-0599",
+  "invoice_date": "2024-06-11",
+  "due_date": "2024-07-26",
+  "currency": "GBP",
+  "subtotal": "129587.25",
+  "tax": "9719.04",
+  "total": "139306.29",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "3",
+      "unit_price": "140.57",
+      "amount": "421.71"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "10",
+      "unit_price": "12893.00",
+      "amount": "128930.00"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "3",
+      "unit_price": "23.00",
+      "amount": "69.00"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "1",
+      "unit_price": "25.24",
+      "amount": "25.24"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "2",
+      "unit_price": "7.17",
+      "amount": "14.34"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "8",
+      "unit_price": "15.87",
+      "amount": "126.96"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-form",
+  "layout": "csv-form"
+}

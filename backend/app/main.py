@@ -1,0 +1,32 @@
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .api.routes import router
+from .config import get_settings
+from .db import init_db
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+def create_app() -> FastAPI:
+    s = get_settings()
+    app = FastAPI(
+        title="CareGuide Document Intelligence API",
+        version="1.0.0",
+        description="Ingest invoices (PDF, scans, images, Excel, CSV), extract structured fields, "
+                    "validate totals, detect duplicates, and search by keyword or meaning.",
+    )
+    app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in s.cors_origins.split(",") if o.strip()],
+                       allow_methods=["*"], allow_headers=["*"])
+    app.include_router(router)
+
+    @app.on_event("startup")
+    def _startup() -> None:
+        init_db()
+
+    return app
+
+
+app = create_app()

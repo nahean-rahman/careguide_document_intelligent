@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "73254",
+  "invoice_date": "2025-04-22",
+  "due_date": "2025-06-06",
+  "currency": "INR",
+  "subtotal": "2318.95",
+  "tax": "347.84",
+  "total": "2666.79",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Caregiver hours",
+      "quantity": "8",
+      "unit_price": "18.22",
+      "amount": "145.76"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "1",
+      "unit_price": "112.31",
+      "amount": "112.31"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "12",
+      "unit_price": "171.74",
+      "amount": "2060.88"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "xlsx",
+  "layout": "xlsx"
+}

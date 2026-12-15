@@ -1,0 +1,5 @@
+invoice_number,vendor,invoice_date,due_date,customer,currency,description,qty,unit_price,line_total,subtotal,tax,invoice_total
+BL/2025-9378,Apex Diagnostics Inc,2025-03-01,2025-03-16,Riverside Family Clinic,INR,Telehealth consultation,1,39.43,39.43,311.54,46.73,358.27
+BL/2025-9378,Apex Diagnostics Inc,2025-03-01,2025-03-16,Riverside Family Clinic,INR,Medication management review,3,51.97,155.91,311.54,46.73,358.27
+BL/2025-9378,Apex Diagnostics Inc,2025-03-01,2025-03-16,Riverside Family Clinic,INR,Blood test panel,2,41.52,83.04,311.54,46.73,358.27
+BL/2025-9378,Apex Diagnostics Inc,2025-03-01,2025-03-16,Riverside Family Clinic,INR,Wound dressing kit,2,16.58,33.16,311.54,46.73,358.27

@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "57793",
+  "invoice_date": "2025-06-29",
+  "due_date": "2025-07-06",
+  "currency": "USD",
+  "subtotal": "14861.92",
+  "tax": "743.10",
+  "total": "15605.02",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "3",
+      "unit_price": "34.75",
+      "amount": "104.25"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "3",
+      "unit_price": "92.75",
+      "amount": "278.25"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "5",
+      "unit_price": "2697.00",
+      "amount": "13485.00"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "1",
+      "unit_price": "47.88",
+      "amount": "47.88"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "3",
+      "unit_price": "76.73",
+      "amount": "230.19"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "5",
+      "unit_price": "143.27",
+      "amount": "716.35"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "receipt"
+}

@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "INV2024-7018",
+  "invoice_date": "2024-03-06",
+  "due_date": "2024-03-21",
+  "currency": "EUR",
+  "subtotal": "54.59",
+  "tax": "8.19",
+  "total": "62.78",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "1",
+      "unit_price": "19.72",
+      "amount": "19.72"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "1",
+      "unit_price": "34.87",
+      "amount": "34.87"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "classic"
+}

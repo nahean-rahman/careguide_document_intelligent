@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Evergreen Mobility Aids Co.",
+  "invoice_number": "40327",
+  "invoice_date": "2024-05-01",
+  "due_date": "2024-05-31",
+  "currency": "BDT",
+  "subtotal": "1832.27",
+  "tax": "0.00",
+  "total": "1832.27",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Blood test panel",
+      "quantity": "10",
+      "unit_price": "26.26",
+      "amount": "262.60"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "10",
+      "unit_price": "89.01",
+      "amount": "890.10"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "3",
+      "unit_price": "46.11",
+      "amount": "138.33"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "2",
+      "unit_price": "13.65",
+      "amount": "27.30"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "5",
+      "unit_price": "45.86",
+      "amount": "229.30"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "23.72",
+      "amount": "284.64"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-export",
+  "layout": "csv-export"
+}

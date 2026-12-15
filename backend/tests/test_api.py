@@ -1,0 +1,146 @@
+import io
+
+from eval.generate_samples import PDF_TEMPLATES, csv_export
+
+
+def _pdf_bytes(inv, tmp_dir, template="classic"):
+    p = tmp_dir / f"{template}.pdf"
+    PDF_TEMPLATES[template](inv, p)
+    return p.read_bytes()
+
+
+def upload(client, name, data, ctype="application/pdf"):
+    r = client.post("/api/documents", files=[("files", (name, io.BytesIO(data), ctype))])
+    assert r.status_code == 202, r.text
+    return r.json()[0]
+
+
+def test_health(client):
+    r = client.get("/api/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def test_upload_process_and_get_json(client, sample_invoice, tmp_dir):
+    res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    assert res["job_id"]
+    job = client.get(f"/api/jobs/{res['job_id']}").json()
+    assert job["status"] == "processed" and job["document_id"] == res["document_id"]
+
+    doc = client.get(f"/api/documents/{res['document_id']}").json()
+    assert doc["status"] == "processed" and doc["parse_method"] == "pdf-text"
+    inv = doc["invoice"]
+    assert inv["invoice_number"] == "INV-2024-0042" and inv["is_valid"] is True
+    assert len(inv["line_items"]) == 3
+
+    data = client.get(f"/api/documents/{res['document_id']}/json").json()
+    assert data["total"] == str(sample_invoice.total) and data["invoice_date"] == "2024-03-15"
+    assert data["validation"]["is_valid"] is True
+
+    listing = client.get("/api/documents").json()
+    assert listing[0]["id"] == res["document_id"] and listing[0]["vendor_name"].startswith("Brightpath")
+
+    f = client.get(f"/api/documents/{res['document_id']}/file")
+    assert f.status_code == 200 and f.content.startswith(b"%PDF")
+
+
+def test_multiple_files_and_duplicate_detection(client, sample_invoice, tmp_dir):
+    pdf = _pdf_bytes(sample_invoice, tmp_dir)
+    csv_path = tmp_dir / "same.csv"
+    csv_export(sample_invoice, csv_path)
+    r = client.post("/api/documents", files=[
+        ("files", ("orig.pdf", io.BytesIO(pdf), "application/pdf")),
+        ("files", ("copy.pdf", io.BytesIO(pdf), "application/pdf")),
+        ("files", ("export.csv", io.BytesIO(csv_path.read_bytes()), "text/csv")),
+    ])
+    assert r.status_code == 202 and len(r.json()) == 3
+    orig, copy, export = r.json()
+    c = client.get(f"/api/documents/{copy['document_id']}").json()
+    assert c["status"] == "needs_review"
+    assert c["invoice"]["duplicate_of_id"] == orig["document_id"]
+    assert "SHA-256" in c["invoice"]["duplicate_reason"]
+    e = client.get(f"/api/documents/{export['document_id']}").json()
+    assert e["invoice"]["duplicate_of_id"] == orig["document_id"]
+    assert any(i["code"] == "possible_duplicate" for i in e["invoice"]["validation_issues"])
+
+
+def test_corrections_are_saved_with_history(client, sample_invoice, tmp_dir):
+    sample_invoice.total_override = sample_invoice.total + 5  # wrong total on the document
+    res = upload(client, "bad.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    doc = client.get(f"/api/documents/{res['document_id']}").json()
+    assert doc["status"] == "needs_review"
+    assert any(i["code"] == "total_mismatch" for i in doc["invoice"]["validation_issues"])
+
+    fixed = str(sample_invoice.subtotal + sample_invoice.tax)
+    r = client.patch(f"/api/documents/{res['document_id']}/invoice",
+                     json={"fields": {"total": fixed, "vendor_name": "Brightpath Medical"}, "corrected_by": "qa", "note": "typo"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "reviewed" and body["invoice"]["is_valid"] and body["invoice"]["reviewed"]
+    assert body["invoice"]["confidence"]["total"] == 1.0
+
+    hist = client.get(f"/api/documents/{res['document_id']}/history").json()
+    assert {h["field"] for h in hist} == {"total", "vendor_name"}
+    total_change = next(h for h in hist if h["field"] == "total")
+    assert total_change["new_value"] == fixed and total_change["corrected_by"] == "qa"
+
+    items = body["invoice"]["line_items"]
+    items[0]["description"] = "Home nursing visit (weekend)"
+    r = client.patch(f"/api/documents/{res['document_id']}/invoice",
+                     json={"line_items": [{k: it[k] for k in ("description", "quantity", "unit_price", "amount")} for it in items]})
+    assert r.json()["invoice"]["line_items"][0]["description"] == "Home nursing visit (weekend)"
+    assert len(client.get(f"/api/documents/{res['document_id']}/history").json()) == 3
+
+
+def test_correction_validation_errors(client, sample_invoice, tmp_dir):
+    res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    url = f"/api/documents/{res['document_id']}/invoice"
+    assert client.patch(url, json={"fields": {"total": "abc"}}).status_code == 422
+    assert client.patch(url, json={"fields": {"nonsense": 1}}).status_code == 422
+
+
+def test_search_modes(client, sample_invoice, tmp_dir):
+    upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    other = sample_invoice
+    other.vendor, other.number = "Sunrise Physio Clinic", "SP-9"
+    other.items = other.items[:1]
+    other.items[0].description = "Physiotherapy session"
+    upload(client, "b.pdf", _pdf_bytes(other, tmp_dir, "minimal"))
+
+    kw = client.get("/api/search", params={"q": "INV-2024-0042", "mode": "keyword"}).json()["results"]
+    assert kw and kw[0]["invoice_number"] == "INV-2024-0042"
+    kw = client.get("/api/search", params={"q": "physiotherapy", "mode": "keyword"}).json()["results"]
+    assert [r["vendor_name"] for r in kw] == ["Sunrise Physio Clinic"]
+    assert kw[0]["snippet"] and "<mark>" in kw[0]["snippet"]
+    sem = client.get("/api/search", params={"q": "physiotherapy session invoice", "mode": "semantic"}).json()["results"]
+    assert len(sem) == 2 and sem[0]["vendor_name"] == "Sunrise Physio Clinic"
+    hyb = client.get("/api/search", params={"q": "Sunrise physiotherapy"}).json()
+    assert hyb["mode"] == "hybrid" and hyb["results"][0]["vendor_name"] == "Sunrise Physio Clinic"
+
+
+def test_rejects_bad_uploads(client):
+    r = client.post("/api/documents", files=[("files", ("x.docx", io.BytesIO(b"hello"), "application/msword"))])
+    assert r.status_code == 415
+    r = client.post("/api/documents", files=[("files", ("x.pdf", io.BytesIO(b""), "application/pdf"))])
+    assert r.status_code == 400
+
+
+def test_corrupt_file_marks_failed(client):
+    res = upload(client, "broken.pdf", b"%PDF-1.4 not really a pdf")
+    doc = client.get(f"/api/documents/{res['document_id']}").json()
+    assert doc["status"] == "failed" and doc["error"]
+
+
+def test_reprocess_and_delete(client, sample_invoice, tmp_dir):
+    res = upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    r = client.post(f"/api/documents/{res['document_id']}/reprocess")
+    assert r.status_code == 202
+    assert client.get(f"/api/documents/{res['document_id']}").json()["status"] == "processed"
+    assert client.delete(f"/api/documents/{res['document_id']}").status_code == 204
+    assert client.get(f"/api/documents/{res['document_id']}").status_code == 404
+    assert client.get("/api/jobs/nope").status_code == 404
+
+
+def test_stats(client, sample_invoice, tmp_dir):
+    upload(client, "a.pdf", _pdf_bytes(sample_invoice, tmp_dir))
+    s = client.get("/api/stats").json()
+    assert s["documents"] == 1 and s["by_status"]["processed"] == 1

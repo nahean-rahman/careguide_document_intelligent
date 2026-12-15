@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "INV2025-2250",
+  "invoice_date": "2025-05-15",
+  "due_date": "2025-06-29",
+  "currency": "USD",
+  "subtotal": "1636.07",
+  "tax": "122.71",
+  "total": "1758.78",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "5",
+      "unit_price": "166.63",
+      "amount": "833.15"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "12",
+      "unit_price": "40.48",
+      "amount": "485.76"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "12",
+      "unit_price": "26.43",
+      "amount": "317.16"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-export",
+  "layout": "csv-export"
+}

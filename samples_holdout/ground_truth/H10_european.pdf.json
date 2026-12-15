@@ -1,0 +1,35 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "INV2025-3147",
+  "invoice_date": "2025-04-07",
+  "due_date": "2025-05-07",
+  "currency": "EUR",
+  "subtotal": "730.08",
+  "tax": "73.01",
+  "total": "803.09",
+  "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "7.32",
+      "amount": "7.32"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "12",
+      "unit_price": "23.95",
+      "amount": "287.40"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "12",
+      "unit_price": "36.28",
+      "amount": "435.36"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "european"
+}

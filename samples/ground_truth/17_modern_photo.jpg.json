@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "INV-2024-2745",
+  "invoice_date": "2024-03-31",
+  "due_date": "2024-04-15",
+  "currency": "EUR",
+  "subtotal": "1080.08",
+  "tax": "54.00",
+  "total": "1134.08",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Physiotherapy session",
+      "quantity": "4",
+      "unit_price": "110.67",
+      "amount": "442.68"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "1",
+      "unit_price": "125.56",
+      "amount": "125.56"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "8",
+      "unit_price": "41.94",
+      "amount": "335.52"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "1",
+      "unit_price": "176.32",
+      "amount": "176.32"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "modern"
+}

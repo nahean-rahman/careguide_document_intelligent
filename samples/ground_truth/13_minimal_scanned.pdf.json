@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Evergreen Mobility Aids Co.",
+  "invoice_number": "INV-2024-7362",
+  "invoice_date": "2024-07-06",
+  "due_date": "2024-07-21",
+  "currency": "INR",
+  "subtotal": "18333.69",
+  "tax": "2750.05",
+  "total": "21083.74",
+  "bill_to": "Harborview Rehab Center",
+  "line_items": [
+    {
+      "description": "Home nursing visit",
+      "quantity": "1",
+      "unit_price": "8058.00",
+      "amount": "8058.00"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "28.86",
+      "amount": "346.32"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "1",
+      "unit_price": "1947.00",
+      "amount": "1947.00"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "3",
+      "unit_price": "2634.00",
+      "amount": "7902.00"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "1",
+      "unit_price": "66.59",
+      "amount": "66.59"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "13.78",
+      "amount": "13.78"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "minimal"
+}

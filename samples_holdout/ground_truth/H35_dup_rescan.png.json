@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "INV-2024-7584",
+  "invoice_date": "2024-05-12",
+  "due_date": "2024-06-11",
+  "currency": "INR",
+  "subtotal": "1007.58",
+  "tax": "75.57",
+  "total": "1083.15",
+  "bill_to": "Mr. Daniel Okafor",
+  "line_items": [
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "32.58",
+      "amount": "32.58"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "10",
+      "unit_price": "97.50",
+      "amount": "975.00"
+    }
+  ],
+  "expected_valid": false,
+  "expected_duplicate_of": "H03_classic.pdf",
+  "format": "image",
+  "layout": "duplicate"
+}

@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Apex Diagnostics Inc",
+  "invoice_number": "80929",
+  "invoice_date": "2024-01-30",
+  "due_date": "2024-02-29",
+  "currency": "GBP",
+  "subtotal": "11214.41",
+  "tax": "841.08",
+  "total": "12055.49",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "8",
+      "unit_price": "109.20",
+      "amount": "873.60"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "3",
+      "unit_price": "23.87",
+      "amount": "71.61"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "12",
+      "unit_price": "12.58",
+      "amount": "150.96"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "12",
+      "unit_price": "115.02",
+      "amount": "1380.24"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "2",
+      "unit_price": "4369.00",
+      "amount": "8738.00"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "minimal"
+}

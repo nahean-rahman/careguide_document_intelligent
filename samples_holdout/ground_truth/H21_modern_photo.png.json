@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "BL/2025-6352",
+  "invoice_date": "2025-04-11",
+  "due_date": "2025-04-25",
+  "currency": "BDT",
+  "subtotal": "1409.95",
+  "tax": "281.99",
+  "total": "1691.94",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Caregiver hours",
+      "quantity": "4",
+      "unit_price": "27.42",
+      "amount": "109.68"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "2",
+      "unit_price": "66.62",
+      "amount": "133.24"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "24.79",
+      "amount": "297.48"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "10",
+      "unit_price": "31.50",
+      "amount": "315.00"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "3",
+      "unit_price": "14.25",
+      "amount": "42.75"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "5",
+      "unit_price": "102.36",
+      "amount": "511.80"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "modern"
+}

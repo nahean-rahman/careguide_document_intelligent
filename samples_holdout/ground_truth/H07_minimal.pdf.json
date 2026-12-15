@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "CG-2024-1303",
+  "invoice_date": "2024-11-16",
+  "due_date": "2024-11-23",
+  "currency": "GBP",
+  "subtotal": "30951.12",
+  "tax": "6190.22",
+  "total": "37141.34",
+  "bill_to": "Green Valley Hospice",
+  "line_items": [
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "10",
+      "unit_price": "166.32",
+      "amount": "1663.20"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "2395.00",
+      "amount": "28740.00"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "2",
+      "unit_price": "7.38",
+      "amount": "14.76"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "4",
+      "unit_price": "18.39",
+      "amount": "73.56"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "2",
+      "unit_price": "145.20",
+      "amount": "290.40"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "8",
+      "unit_price": "21.15",
+      "amount": "169.20"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "minimal"
+}

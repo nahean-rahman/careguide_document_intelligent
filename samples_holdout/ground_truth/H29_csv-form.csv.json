@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Medisure Billing Partners",
+  "invoice_number": "INV2025-2896",
+  "invoice_date": "2025-01-07",
+  "due_date": "2025-01-21",
+  "currency": "BDT",
+  "subtotal": "7104.79",
+  "tax": "355.24",
+  "total": "7460.03",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Physiotherapy session",
+      "quantity": "2",
+      "unit_price": "98.55",
+      "amount": "197.10"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "10",
+      "unit_price": "607.00",
+      "amount": "6070.00"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "5",
+      "unit_price": "73.00",
+      "amount": "365.00"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "4",
+      "unit_price": "103.86",
+      "amount": "415.44"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "18.30",
+      "amount": "36.60"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "1",
+      "unit_price": "20.65",
+      "amount": "20.65"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "csv-form",
+  "layout": "csv-form"
+}

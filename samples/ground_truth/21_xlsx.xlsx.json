@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Northwind Care Services LLC",
+  "invoice_number": "BL/2025-3867",
+  "invoice_date": "2025-08-22",
+  "due_date": "2025-08-29",
+  "currency": "USD",
+  "subtotal": "3573.07",
+  "tax": "178.65",
+  "total": "3751.72",
+  "bill_to": "CareGuide Health Ltd",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "5",
+      "unit_price": "208.07",
+      "amount": "1040.35"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "2",
+      "unit_price": "23.81",
+      "amount": "47.62"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "8.89",
+      "amount": "17.78"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "12",
+      "unit_price": "60.16",
+      "amount": "721.92"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "12",
+      "unit_price": "92.82",
+      "amount": "1113.84"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "12",
+      "unit_price": "52.63",
+      "amount": "631.56"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "xlsx",
+  "layout": "xlsx"
+}

@@ -1,0 +1,47 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "40773",
+  "invoice_date": "2024-04-17",
+  "due_date": "2024-05-01",
+  "currency": "BDT",
+  "subtotal": "3130.26",
+  "tax": "313.03",
+  "total": "3443.29",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "12",
+      "unit_price": "201.52",
+      "amount": "2418.24"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "4",
+      "unit_price": "6.03",
+      "amount": "24.12"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "1",
+      "unit_price": "142.40",
+      "amount": "142.40"
+    },
+    {
+      "description": "Home nursing visit",
+      "quantity": "1",
+      "unit_price": "89.00",
+      "amount": "89.00"
+    },
+    {
+      "description": "Telehealth consultation",
+      "quantity": "10",
+      "unit_price": "45.65",
+      "amount": "456.50"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "xlsx",
+  "layout": "xlsx"
+}

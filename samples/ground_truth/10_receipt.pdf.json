@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Evergreen Mobility Aids Co.",
+  "invoice_number": "CG-2024-5547",
+  "invoice_date": "2024-07-20",
+  "due_date": "2024-07-27",
+  "currency": "BDT",
+  "subtotal": "367.56",
+  "tax": "36.76",
+  "total": "404.32",
+  "bill_to": "Green Valley Hospice",
+  "line_items": [
+    {
+      "description": "Blood test panel",
+      "quantity": "1",
+      "unit_price": "59.27",
+      "amount": "59.27"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "5",
+      "unit_price": "14.18",
+      "amount": "70.90"
+    },
+    {
+      "description": "Oxygen concentrator rental",
+      "quantity": "1",
+      "unit_price": "133.65",
+      "amount": "133.65"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "3",
+      "unit_price": "34.58",
+      "amount": "103.74"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "receipt"
+}

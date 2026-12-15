@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "BL/2024-0722",
+  "invoice_date": "2024-10-10",
+  "due_date": "2024-11-09",
+  "currency": "INR",
+  "subtotal": "46657.70",
+  "tax": "2332.89",
+  "total": "48990.59",
+  "bill_to": "Mrs. Ayesha Rahman",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "4",
+      "unit_price": "10030.00",
+      "amount": "40120.00"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "4",
+      "unit_price": "73.95",
+      "amount": "295.80"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "1",
+      "unit_price": "60.80",
+      "amount": "60.80"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "4",
+      "unit_price": "1451.00",
+      "amount": "5804.00"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "12",
+      "unit_price": "19.80",
+      "amount": "237.60"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "5",
+      "unit_price": "27.90",
+      "amount": "139.50"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "classic"
+}

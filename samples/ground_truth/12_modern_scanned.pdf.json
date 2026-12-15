@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "INV2024-1097",
+  "invoice_date": "2024-08-04",
+  "due_date": "2024-08-19",
+  "currency": "INR",
+  "subtotal": "714.64",
+  "tax": "107.20",
+  "total": "821.84",
+  "bill_to": "St. Anne Care Home",
+  "line_items": [
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "4",
+      "unit_price": "127.11",
+      "amount": "508.44"
+    },
+    {
+      "description": "Blood test panel",
+      "quantity": "5",
+      "unit_price": "41.24",
+      "amount": "206.20"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "scan-pdf",
+  "layout": "modern"
+}

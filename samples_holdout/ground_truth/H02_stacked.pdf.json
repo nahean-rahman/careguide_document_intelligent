@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Sunrise Physio Clinic",
+  "invoice_number": "CG-2024-8504",
+  "invoice_date": "2024-04-01",
+  "due_date": "2024-05-16",
+  "currency": "USD",
+  "subtotal": "115064.60",
+  "tax": "17259.69",
+  "total": "132324.29",
+  "bill_to": "Green Valley Hospice",
+  "line_items": [
+    {
+      "description": "Mobility assessment",
+      "quantity": "1",
+      "unit_price": "176.46",
+      "amount": "176.46"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "10",
+      "unit_price": "11417.00",
+      "amount": "114170.00"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "12",
+      "unit_price": "28.20",
+      "amount": "338.40"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "8",
+      "unit_price": "11.18",
+      "amount": "89.44"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "10",
+      "unit_price": "16.15",
+      "amount": "161.50"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "4",
+      "unit_price": "32.20",
+      "amount": "128.80"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "stacked"
+}

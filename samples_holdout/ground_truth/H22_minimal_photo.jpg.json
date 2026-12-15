@@ -1,0 +1,41 @@
+{
+  "vendor_name": "Lotus Pharma Distributors",
+  "invoice_number": "CG-2025-9052",
+  "invoice_date": "2025-07-12",
+  "due_date": "2025-08-26",
+  "currency": "BDT",
+  "subtotal": "92454.79",
+  "tax": "6934.11",
+  "total": "99388.90",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Blood test panel",
+      "quantity": "1",
+      "unit_price": "41.94",
+      "amount": "41.94"
+    },
+    {
+      "description": "Caregiver hours",
+      "quantity": "10",
+      "unit_price": "24.96",
+      "amount": "249.60"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "1",
+      "unit_price": "19.25",
+      "amount": "19.25"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "8",
+      "unit_price": "11518.00",
+      "amount": "92144.00"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "minimal"
+}

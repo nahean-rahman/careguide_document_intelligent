@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "BL/2025-6264",
+  "invoice_date": "2025-04-12",
+  "due_date": "2025-04-26",
+  "currency": "GBP",
+  "subtotal": "16280.75",
+  "tax": "1221.06",
+  "total": "17501.81",
+  "bill_to": "Mr. Daniel Okafor",
+  "line_items": [
+    {
+      "description": "Medication management review",
+      "quantity": "8",
+      "unit_price": "60.19",
+      "amount": "481.52"
+    },
+    {
+      "description": "Night shift care",
+      "quantity": "3",
+      "unit_price": "162.19",
+      "amount": "486.57"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "5",
+      "unit_price": "3030.00",
+      "amount": "15150.00"
+    },
+    {
+      "description": "Incontinence supplies pack",
+      "quantity": "1",
+      "unit_price": "38.21",
+      "amount": "38.21"
+    },
+    {
+      "description": "Physiotherapy session",
+      "quantity": "1",
+      "unit_price": "117.73",
+      "amount": "117.73"
+    },
+    {
+      "description": "Disposable gloves (box of 100)",
+      "quantity": "1",
+      "unit_price": "6.72",
+      "amount": "6.72"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "minimal"
+}

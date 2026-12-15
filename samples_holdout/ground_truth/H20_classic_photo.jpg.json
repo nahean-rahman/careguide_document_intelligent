@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Brightpath Medical Supplies Ltd",
+  "invoice_number": "73512",
+  "invoice_date": "2025-01-18",
+  "due_date": "2025-01-25",
+  "currency": "USD",
+  "subtotal": "265.83",
+  "tax": "26.58",
+  "total": "292.41",
+  "bill_to": "Green Valley Hospice",
+  "line_items": [
+    {
+      "description": "Caregiver hours",
+      "quantity": "3",
+      "unit_price": "22.89",
+      "amount": "68.67"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "3",
+      "unit_price": "65.72",
+      "amount": "197.16"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "image",
+  "layout": "classic"
+}

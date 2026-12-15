@@ -1,0 +1,53 @@
+{
+  "vendor_name": "Greenleaf Home Nursing GmbH",
+  "invoice_number": "CG-2024-6024",
+  "invoice_date": "2024-02-17",
+  "due_date": "2024-03-03",
+  "currency": "EUR",
+  "subtotal": "33067.21",
+  "tax": "6613.44",
+  "total": "39680.65",
+  "bill_to": "Riverside Family Clinic",
+  "line_items": [
+    {
+      "description": "Night shift care",
+      "quantity": "1",
+      "unit_price": "183.53",
+      "amount": "183.53"
+    },
+    {
+      "description": "Wound dressing kit",
+      "quantity": "2",
+      "unit_price": "10.11",
+      "amount": "20.22"
+    },
+    {
+      "description": "Wheelchair rental (monthly)",
+      "quantity": "3",
+      "unit_price": "10601.00",
+      "amount": "31803.00"
+    },
+    {
+      "description": "Medication management review",
+      "quantity": "1",
+      "unit_price": "59.76",
+      "amount": "59.76"
+    },
+    {
+      "description": "Glucose test strips (50)",
+      "quantity": "10",
+      "unit_price": "31.93",
+      "amount": "319.30"
+    },
+    {
+      "description": "Mobility assessment",
+      "quantity": "5",
+      "unit_price": "136.28",
+      "amount": "681.40"
+    }
+  ],
+  "expected_valid": true,
+  "expected_duplicate_of": null,
+  "format": "pdf-text",
+  "layout": "classic"
+}
