@@ -54,6 +54,22 @@ The LLM receives the document text plus the rule-based draft and returns correct
 less internally consistent** than the draft (fewer checks passing). Any provider error falls back to the
 rule-based result, so a bad key or a slow model never blocks processing.
 
+## Hosted demo (one container)
+
+[`deploy/huggingface/`](deploy/huggingface/) packs the whole stack (Postgres + pgvector, Redis, API, worker, web)
+into one image that serves on port 7860 and uploads nine sample invoices on start. It runs on a free
+Hugging Face Space (Docker SDK, CPU basic) or on any host that runs one Docker image:
+
+```bash
+docker build -f deploy/huggingface/Dockerfile -t careguide-demo .
+docker run -p 7860:7860 careguide-demo          # http://localhost:7860
+HF_TOKEN=hf_xxx ./deploy/huggingface/push.sh <hf-user>/<space-name>   # deploy to a Space
+```
+
+The image uses Postgres 17 from Debian; `docker compose` uses Postgres 16. Data in the demo container lives in
+`/tmp` and resets on restart. Vercel alone cannot host this app, because the OCR binary, the embedding model and
+the background worker do not fit its serverless functions.
+
 ## How it works
 
 ```
