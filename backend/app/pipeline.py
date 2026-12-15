@@ -76,6 +76,8 @@ def apply_checks(db: Session, doc: Document, inv: Invoice) -> None:
         Candidate(doc.id, doc.sha256, data.vendor_name, data.invoice_number, data.total, data.invoice_date),
         _candidates(db, doc), threshold=get_settings().duplicate_threshold,
     )
+    if match and match.document_id == inv.duplicate_dismissed_of:
+        match = None  # a reviewer confirmed this is not a duplicate of that document
     if match:
         inv.duplicate_of_id, inv.duplicate_score, inv.duplicate_reason = match.document_id, match.score, match.reason
         issues.append(_dup_issue(match))

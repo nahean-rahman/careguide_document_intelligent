@@ -99,6 +99,8 @@ class CorrectionIn(BaseModel):
     line_items: list[LineItemIn] | None = None
     corrected_by: str = "reviewer"
     note: str | None = None
+    # Reviewer decision on a "possible duplicate" flag: true = this is a separate invoice.
+    not_duplicate: bool = False
 
 
 class CorrectionOut(BaseModel):

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import fs from "fs";
 import path from "path";
 
 const SAMPLES = path.resolve(__dirname, "../../samples/files");
@@ -7,20 +8,24 @@ test("upload -> background processing -> review & correct -> search", async ({ p
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
 
-  // An invoice whose printed total is wrong, plus a spreadsheet.
+  // An invoice whose printed total is wrong, plus a spreadsheet. Unique names, so the test
+  // also works against a database that already holds the samples (e.g. the live demo).
+  const run = Date.now().toString(36);
+  const BAD = `smoke-${run}-badtotal.pdf`, CSV = `smoke-${run}-export.csv`;
   await page.getByTestId("file-input").setInputFiles([
-    path.join(SAMPLES, "27_classic_badtotal.pdf"),
-    path.join(SAMPLES, "23_csv-export.csv"),
+    { name: BAD, mimeType: "application/pdf", buffer: fs.readFileSync(path.join(SAMPLES, "27_classic_badtotal.pdf")) },
+    { name: CSV, mimeType: "text/csv", buffer: fs.readFileSync(path.join(SAMPLES, "23_csv-export.csv")) },
   ]);
   await expect(page.getByRole("status")).toContainText("Queued 2 files");
 
-  const bad = page.locator('[data-testid="document-row"][data-filename="27_classic_badtotal.pdf"]').first();
+  const bad = page.locator(`[data-testid="document-row"][data-filename="${BAD}"]`);
   await expect(bad.getByTestId("status")).toHaveAttribute("data-status", "needs_review");
-  const csv = page.locator('[data-testid="document-row"][data-filename="23_csv-export.csv"]').first();
-  await expect(csv.getByTestId("status")).toHaveAttribute("data-status", "processed");
+  const csv = page.locator(`[data-testid="document-row"][data-filename="${CSV}"]`);
+  // "processed", or "needs_review" when the database already holds this sample (duplicate).
+  await expect(csv.getByTestId("status")).toHaveAttribute("data-status", /^(processed|needs_review)$/);
 
   // Review screen shows the validation error.
-  await bad.getByRole("link", { name: "27_classic_badtotal.pdf" }).click();
+  await bad.getByRole("link", { name: BAD }).click();
   await expect(page.getByTestId("issues")).toContainText("but total is");
   const subtotal = Number(await page.getByLabel("Subtotal").inputValue());
   const tax = Number(await page.getByLabel("Tax", { exact: true }).inputValue());
@@ -31,7 +36,13 @@ test("upload -> background processing -> review & correct -> search", async ({ p
   await page.getByLabel("Reviewer").fill("e2e-bot");
   await page.getByRole("button", { name: "Save corrections" }).click();
   await expect(page.getByRole("status")).toContainText("Corrections saved");
-  await expect(page.getByTestId("issues-ok")).toBeVisible();
+  await expect(page.getByText("but total is")).toHaveCount(0);
+  // Against a database that already holds this sample (e.g. the live demo) the upload is,
+  // correctly, a possible duplicate: the reviewer decides it is a separate invoice.
+  if (await page.getByTestId("duplicate-banner").isVisible()) {
+    await page.getByTestId("not-duplicate").click();
+    await expect(page.getByRole("status")).toContainText("not a duplicate");
+  }
   await expect(page.getByTestId("history")).toContainText("total");
   await expect(page.getByTestId("history")).toContainText("e2e-bot");
   await expect(page.locator("h1").getByTestId("status")).toHaveAttribute("data-status", "reviewed");

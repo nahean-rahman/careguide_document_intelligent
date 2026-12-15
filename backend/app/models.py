@@ -103,6 +103,8 @@ class Invoice(Base):
     )
     duplicate_score: Mapped[float | None] = mapped_column(Float)
     duplicate_reason: Mapped[str | None] = mapped_column(String(256))
+    # A reviewer said "not a duplicate" of this document; that match is ignored from then on.
+    duplicate_dismissed_of: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
 
     search_text: Mapped[str | None] = mapped_column(Text)
     search_tsv = mapped_column(

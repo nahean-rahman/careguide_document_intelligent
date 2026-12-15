@@ -199,3 +199,23 @@ def test_corrupt_image_preview_is_422_and_error_is_friendly(client):
     assert doc["error"].startswith("The file could not be opened as an image")
     assert "/" not in doc["error"]  # no server paths leaked
     assert client.get(f"/api/documents/{res['document_id']}/preview").status_code == 422
+
+
+def test_reviewer_can_dismiss_a_false_duplicate(client, sample_invoice, tmp_dir):
+    data = _pdf_bytes(sample_invoice, tmp_dir)
+    first = upload(client, "orig.pdf", data)["document_id"]
+    second = upload(client, "copy.pdf", data)["document_id"]
+    doc = client.get(f"/api/documents/{second}").json()
+    assert doc["invoice"]["duplicate_of_id"] == first and doc["status"] == "needs_review"
+    # dismissing is refused on an invoice that is not flagged
+    assert client.patch(f"/api/documents/{first}/invoice", json={"not_duplicate": True}).status_code == 409
+
+    r = client.patch(f"/api/documents/{second}/invoice", json={"not_duplicate": True, "corrected_by": "ana"})
+    assert r.status_code == 200, r.text
+    doc = r.json()
+    assert doc["invoice"]["duplicate_of_id"] is None and doc["status"] == "reviewed"
+    hist = client.get(f"/api/documents/{second}/history").json()
+    assert hist[0]["field"] == "duplicate_dismissed" and hist[0]["corrected_by"] == "ana"
+    # the decision survives a re-run of extraction
+    assert client.post(f"/api/documents/{second}/reprocess").status_code == 202
+    assert client.get(f"/api/documents/{second}").json()["invoice"]["duplicate_of_id"] is None

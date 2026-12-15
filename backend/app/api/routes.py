@@ -236,7 +236,13 @@ def correct_invoice(document_id: uuid.UUID, body: CorrectionIn, db: Session = De
             for i, li in enumerate(body.line_items):
                 inv.line_items.append(LineItem(position=i, description=li.description, quantity=li.quantity,
                                                unit_price=li.unit_price, amount=li.amount))
-    if not body.fields and body.line_items is None:
+    if body.not_duplicate:
+        if inv.duplicate_of_id is None:
+            raise HTTPException(409, "This invoice is not flagged as a possible duplicate")
+        db.add(Correction(invoice_id=inv.id, field="duplicate_dismissed", old_value=str(inv.duplicate_of_id),
+                          new_value=None, corrected_by=body.corrected_by, note=body.note))
+        inv.duplicate_dismissed_of = inv.duplicate_of_id
+    elif not body.fields and body.line_items is None:
         db.add(Correction(invoice_id=inv.id, field="approved", old_value=None, new_value=True,
                           corrected_by=body.corrected_by, note=body.note))
     db.flush()

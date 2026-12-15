@@ -80,7 +80,7 @@ export const api = {
     files.forEach((f) => fd.append("files", f));
     return request<{ document_id: string; job_id: string; filename: string; status: string }[]>("/api/documents", { method: "POST", body: fd });
   },
-  correct: (id: string, body: { fields?: Record<string, string | null>; line_items?: LineItem[]; corrected_by: string; note?: string }) =>
+  correct: (id: string, body: { fields?: Record<string, string | null>; line_items?: LineItem[]; corrected_by: string; note?: string; not_duplicate?: boolean }) =>
     request<DocumentDetail>(`/api/documents/${id}/invoice`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     }),

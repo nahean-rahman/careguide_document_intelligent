@@ -95,6 +95,7 @@ erDiagram
     invoices ||--o{ line_items : contains
     invoices ||--o{ corrections : "audit trail"
     documents ||--o{ invoices : "duplicate_of"
+    documents ||--o| document_files : "copy of upload (STORE_FILES_IN_DB)"
 
     documents {
         uuid id PK
@@ -133,6 +134,7 @@ erDiagram
         uuid duplicate_of_id FK "documents.id"
         float duplicate_score
         varchar duplicate_reason
+        uuid duplicate_dismissed_of "reviewer: not a duplicate of this document"
         text search_text
         tsvector search_tsv "GENERATED from search_text; GIN index"
         vector embedding "384-d; HNSW cosine index"
@@ -151,12 +153,16 @@ erDiagram
     corrections {
         int id PK
         uuid invoice_id FK
-        varchar field "a header field, line_items, or approved"
+        varchar field "a header field, line_items, approved, reprocessed or duplicate_dismissed"
         jsonb old_value
         jsonb new_value
         varchar corrected_by
         text note
         timestamptz created_at
+    }
+    document_files {
+        uuid document_id PK "FK documents.id, ON DELETE CASCADE"
+        bytea data
     }
 ```
 

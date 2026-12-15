@@ -106,6 +106,23 @@ export default function ReviewPage() {
   const subtotal = num(form.subtotal ?? "");
   const sumMismatch = items.length > 0 && subtotal !== null && Math.abs(lineSum - subtotal) > 0.02;
 
+  async function dismissDuplicate() {
+    if (!doc) return;
+    setSaving(true);
+    setFlash(null);
+    try {
+      const updated = await api.correct(doc.id, { corrected_by: reviewer || "reviewer", note: note || undefined, not_duplicate: true });
+      reset(updated);
+      setHistory(await api.history(doc.id));
+      setNote("");
+      setFlash({ kind: "ok", text: "Marked as not a duplicate. Checks were re-run." });
+    } catch (e) {
+      setFlash({ kind: "error", text: `Couldn't save: ${(e as Error).message}` });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function save(approveOnly = false) {
     if (!doc) return;
     setSaving(true);
@@ -183,6 +200,9 @@ export default function ReviewPage() {
         <div data-testid="duplicate-banner" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Possible duplicate</strong> of <Link className="underline" href={`/documents/${inv.duplicate_of_id}`}>another document</Link>
           {" "}({inv.duplicate_reason}, score {inv.duplicate_score?.toFixed(2)}). Check before paying it twice.
+          {" "}If it is a separate invoice,{" "}
+          <button type="button" data-testid="not-duplicate" className="font-medium underline disabled:opacity-50" disabled={saving}
+                  onClick={dismissDuplicate}>mark it as not a duplicate</button>.
         </div>
       )}
 
@@ -300,8 +320,8 @@ export default function ReviewPage() {
                     {history.map((h) => (
                       <li key={h.id} className="py-2">
                         <div className="flex justify-between gap-2">
-                          <span><span className="font-medium">{h.field === "approved" ? "Approved" : h.field === "reprocessed" ? "Extraction re-run" : h.field.replace("_", " ")}</span>
-                            {!["approved", "reprocessed"].includes(h.field) && <> : <span className="text-slate-500 line-through">{fmtValue(h.old_value)}</span> → <span>{fmtValue(h.new_value)}</span></>}
+                          <span><span className="font-medium">{h.field === "approved" ? "Approved" : h.field === "reprocessed" ? "Extraction re-run" : h.field === "duplicate_dismissed" ? "Not a duplicate" : h.field.replace("_", " ")}</span>
+                            {!["approved", "reprocessed", "duplicate_dismissed"].includes(h.field) && <> : <span className="text-slate-500 line-through">{fmtValue(h.old_value)}</span> → <span>{fmtValue(h.new_value)}</span></>}
                           </span>
                           <span className="shrink-0 text-xs text-slate-500">{h.corrected_by} · {new Date(h.created_at).toLocaleString()}</span>
                         </div>

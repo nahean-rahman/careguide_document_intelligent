@@ -25,6 +25,8 @@ def init_db() -> None:
         conn.execute(text("SELECT pg_advisory_xact_lock(424242)"))
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         Base.metadata.create_all(conn)
+        # Columns added after the first release (create_all does not alter existing tables).
+        conn.execute(text("ALTER TABLE invoices ADD COLUMN IF NOT EXISTS duplicate_dismissed_of uuid"))
         conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_invoices_search_tsv "

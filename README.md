@@ -14,6 +14,7 @@ provider interface lets you add Claude (`LLM_PROVIDER=anthropic` + `ANTHROPIC_AP
 | | |
 |---|---|
 | **Live demo** | **https://careguide-document-intelligence.vercel.app** (web on Vercel, API on Render's free plan: after 15 idle minutes the first request takes about a minute while the API wakes up). API docs: https://careguide-api-6qfv.onrender.com/docs |
+| **User guide** | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md): what it is for, step by step use, demo limits |
 | Walkthrough video | [`demo/walkthrough.webm`](demo/walkthrough.webm) (recorded by Playwright against the running stack) |
 | Measured accuracy | [`docs/EVALUATION.md`](docs/EVALUATION.md): 68 labelled invoices, field-level precision/recall, line items, validation, duplicates |
 | Architecture + DB schema | [`docs/architecture.md`](docs/architecture.md) (Mermaid diagrams) |
@@ -142,7 +143,7 @@ web    ─▶ polls status ─▶ reviewer opens a document ─▶ corrects fiel
 | `GET` | `/api/documents?status=` | List documents with summary fields. |
 | `GET` | `/api/documents/{id}` | Full document: metadata, extracted invoice, line items, confidence, validation issues, duplicate info, raw text. |
 | `GET` | `/api/documents/{id}/json` | The structured invoice JSON (extraction output contract). |
-| `PATCH` | `/api/documents/{id}/invoice` | Save corrections `{fields: {...}, line_items: [...], corrected_by, note}`; re-runs validation, duplicate check and indexing. Empty body = approve. |
+| `PATCH` | `/api/documents/{id}/invoice` | Save corrections `{fields: {...}, line_items: [...], corrected_by, note}`; re-runs validation, duplicate check and indexing. Empty body = approve. `{"not_duplicate": true}` = the reviewer confirms it is not a duplicate. |
 | `GET` | `/api/documents/{id}/history` | Correction history. |
 | `POST` | `/api/documents/{id}/reprocess` | Re-run extraction. |
 | `GET` | `/api/documents/{id}/file` · `/preview?page=` | Original file · PNG page preview. |
