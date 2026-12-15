@@ -38,6 +38,18 @@ class DocumentStatus:
     NEEDS_REVIEW = "needs_review"  # extracted but validation issues / duplicate
     REVIEWED = "reviewed"          # a human saved corrections / approved
     FAILED = "failed"
+    SPLIT = "split"  # a multi-invoice PDF, split into one child document per invoice
+
+
+class DocumentRole:
+    INVOICE = "invoice"      # an invoice to process and pay
+    REFERENCE = "reference"  # a record to cross-verify invoices against (PO, statement, ledger, export)
+
+
+class DocumentKind:
+    INVOICE = "invoice"  # one invoice (or one reference record of one invoice)
+    LEDGER = "ledger"    # a reference spreadsheet listing many invoices
+    BUNDLE = "bundle"    # a PDF holding several invoices
 
 
 class Document(Base):
@@ -59,6 +71,16 @@ class Document(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    role: Mapped[str] = mapped_column(String(16), default=DocumentRole.INVOICE, server_default="invoice", index=True)
+    kind: Mapped[str] = mapped_column(String(16), default=DocumentKind.INVOICE, server_default="invoice")
+    # A document split out of a bundle PDF: the parent and the 1-based page range it covers.
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    page_start: Mapped[int | None] = mapped_column(Integer)
+    page_end: Mapped[int | None] = mapped_column(Integer)
+    pages_done: Mapped[int | None] = mapped_column(Integer)  # progress while a PDF is being read
+    processing_ms: Mapped[int | None] = mapped_column(Integer)
 
     invoice: Mapped["Invoice | None"] = relationship(
         back_populates="document", uselist=False, cascade="all, delete-orphan",
@@ -105,6 +127,10 @@ class Invoice(Base):
     duplicate_reason: Mapped[str | None] = mapped_column(String(256))
     # A reviewer said "not a duplicate" of this document; that match is ignored from then on.
     duplicate_dismissed_of: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # Normalised invoice number, used to pair records for cross verification.
+    invoice_key: Mapped[str | None] = mapped_column(String(128), index=True)
+    # Comparisons against reference records of the same invoice (see crossverify.py).
+    cross_checks: Mapped[list] = mapped_column(JSONType, default=list)
 
     search_text: Mapped[str | None] = mapped_column(Text)
     search_tsv = mapped_column(
@@ -122,6 +148,25 @@ class Invoice(Base):
     corrections: Mapped[list["Correction"]] = relationship(
         back_populates="invoice", cascade="all, delete-orphan", order_by="Correction.created_at"
     )
+
+
+class LedgerEntry(Base):
+    """One row of a reference ledger spreadsheet."""
+
+    __tablename__ = "ledger_entries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    row: Mapped[int] = mapped_column(Integer)
+    invoice_number: Mapped[str] = mapped_column(String(128))
+    invoice_key: Mapped[str] = mapped_column(String(128), index=True)
+    vendor_name: Mapped[str | None] = mapped_column(String(512))
+    invoice_date: Mapped[date | None] = mapped_column(Date)
+    due_date: Mapped[date | None] = mapped_column(Date)
+    currency: Mapped[str | None] = mapped_column(String(8))
+    subtotal: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    tax: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    total: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
 
 
 class LineItem(Base):

@@ -34,6 +34,8 @@ class ParsedDocument:
     method: str  # pdf-text | ocr | pdf-mixed | table
     page_count: int = 1
     grids: list[list[list[str]]] = field(default_factory=list)  # spreadsheets only
+    page_texts: list[str] = field(default_factory=list)  # PDFs: text of each page read
+    ocr_pages: list[int] = field(default_factory=list)  # PDFs: 0-based indexes (within the range) that needed OCR
 
 
 def detect_file_type(filename: str, content_type: str | None = None, head: bytes = b"") -> str:
@@ -51,10 +53,11 @@ def detect_file_type(filename: str, content_type: str | None = None, head: bytes
     raise UnsupportedFileType(f"Unsupported file type: {filename}")
 
 
-def parse_file(path: str | Path, file_type: str) -> ParsedDocument:
+def parse_file(path: str | Path, file_type: str, first_page: int | None = None,
+               last_page: int | None = None, progress=None) -> ParsedDocument:
     path = Path(path)
     if file_type == "pdf":
-        return parse_pdf(path)
+        return parse_pdf(path, first_page, last_page, progress)
     if file_type == "image":
         return parse_image(path)
     if file_type == "xlsx":
@@ -65,31 +68,40 @@ def parse_file(path: str | Path, file_type: str) -> ParsedDocument:
 
 
 # --------------------------------------------------------------------- PDF
-def parse_pdf(path: Path) -> ParsedDocument:
+def parse_pdf(path: Path, first_page: int | None = None, last_page: int | None = None,
+              progress=None) -> ParsedDocument:
+    """Read a PDF page by page (optionally only pages first_page..last_page, 1-based).
+
+    Pages with no usable text layer are OCR'd one at a time, so memory stays flat however
+    long the file is. `progress(pages_done, pages_total)` is called as pages are read."""
     import pdfplumber
 
     texts: list[str] = []
     ocr_pages: list[int] = []
     with pdfplumber.open(str(path)) as pdf:
-        page_count = len(pdf.pages)
-        for i, page in enumerate(pdf.pages):
+        total_pages = len(pdf.pages)
+        lo = max(1, first_page or 1)
+        hi = min(total_pages, last_page or total_pages)
+        n = hi - lo + 1
+        for k, pno in enumerate(range(lo, hi + 1)):
+            page = pdf.pages[pno - 1]
             t = layout_text(page)
             if len(t.strip()) < MIN_CHARS_PER_PAGE:
-                ocr_pages.append(i)
-                texts.append("")
-            else:
-                texts.append(t)
-
-    for i in ocr_pages:
-        texts[i] = _ocr_pdf_page(path, i)
+                t = _ocr_pdf_page(path, pno - 1)
+                ocr_pages.append(k)
+            texts.append(_clean(t))
+            page.close()  # drop pdfplumber's per-page caches (layout objects, images)
+            if progress and (k + 1 == n or (k + 1) % 10 == 0):
+                progress(k + 1, n)
 
     if not ocr_pages:
         method = "pdf-text"
-    elif len(ocr_pages) == page_count:
+    elif len(ocr_pages) == n:
         method = "ocr"
     else:
         method = "pdf-mixed"
-    return ParsedDocument(text=_clean("\n\n".join(texts)), method=method, page_count=page_count)
+    return ParsedDocument(text=_clean("\n\n".join(texts)), method=method, page_count=n,
+                          page_texts=texts, ocr_pages=ocr_pages)
 
 
 def layout_text(page, char_width: float = 4.5) -> str:

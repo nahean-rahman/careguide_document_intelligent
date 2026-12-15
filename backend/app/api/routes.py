@@ -5,20 +5,22 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import jobs, search, storage
+from .. import crossverify, jobs, search, storage
 from ..config import get_settings
 from ..db import get_db
 from ..extraction.normalize import parse_amount, parse_date
 from ..extraction.schema import FIELDS, MONEY_FIELDS, DATE_FIELDS
 from ..ingestion.parsers import UnsupportedFileType, detect_file_type
-from ..models import Correction, Document, DocumentStatus, Invoice, LineItem
-from ..pipeline import apply_checks
-from ..schemas import (CorrectionIn, CorrectionOut, DocumentOut, DocumentSummary, JobOut, UploadResult)
+from ..models import (Correction, Document, DocumentKind, DocumentRole, DocumentStatus, Invoice, LedgerEntry,
+                      LineItem)
+from ..pipeline import (apply_checks, ledger_keys, recheck_invoices, record_from_entry, record_from_invoice,
+                        status_for)
+from ..schemas import (ChildOut, CorrectionIn, CorrectionOut, DocumentOut, DocumentSummary, JobOut, UploadResult)
 
 router = APIRouter(prefix="/api")
 
@@ -41,45 +43,66 @@ def health(db: Session = Depends(get_db)):
             "embedding_backend": s.embedding_backend}
 
 
-async def _read_limited(f: UploadFile, limit: int) -> bytes:
-    """Read an upload in chunks and stop as soon as it exceeds the limit (no full read of huge files)."""
-    buf = bytearray()
-    while chunk := await f.read(1024 * 1024):
-        buf.extend(chunk)
-        if len(buf) > limit:
-            raise HTTPException(413, f"{f.filename} exceeds {limit // (1024 * 1024)} MB")
-    return bytes(buf)
+async def _receive(f: UploadFile, limit: int, dest_dir: Path) -> tuple[Path, str, int, bytes]:
+    """Stream an upload to a temporary file in chunks, hashing as it goes; stop as soon as it
+    exceeds the limit. Large PDFs (hundreds of MB) never sit in memory."""
+    tmp = dest_dir / f".upload-{uuid.uuid4().hex}"
+    digest, size, head = hashlib.sha256(), 0, b""
+    try:
+        with open(tmp, "wb") as out:
+            while chunk := await f.read(1024 * 1024):
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(413, f"{f.filename} exceeds {limit // (1024 * 1024)} MB")
+                if len(head) < 8:
+                    head += chunk[:8]
+                digest.update(chunk)
+                out.write(chunk)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return tmp, digest.hexdigest(), size, head[:8]
 
 
 @router.post("/documents", response_model=list[UploadResult], status_code=202)
-async def upload_documents(files: list[UploadFile] = File(...), db: Session = Depends(get_db)):
-    """Upload one or more files. Each is stored and queued; returns document + job ids immediately."""
+async def upload_documents(files: list[UploadFile] = File(...),
+                           role: str = Form(DocumentRole.INVOICE, pattern="^(invoice|reference)$"),
+                           db: Session = Depends(get_db)):
+    """Upload one or more files. Each is stored and queued; returns document + job ids immediately.
+
+    role=invoice (default): invoices to process. role=reference: records to cross-verify invoices
+    against (a purchase order, a supplier statement, a ledger or export spreadsheet)."""
     s = get_settings()
     s.storage_dir.mkdir(parents=True, exist_ok=True)
     limit = s.max_upload_mb * 1024 * 1024
-    # Validate every file before storing any, so a rejected batch leaves nothing half-queued.
+    # Receive and check every file before storing any, so a rejected batch leaves nothing half-queued.
     accepted = []
-    for f in files:
-        data = await _read_limited(f, limit)
-        if not data:
-            raise HTTPException(400, f"{f.filename} is empty")
-        try:
-            ftype = detect_file_type(f.filename or "upload", f.content_type, data[:8])
-        except UnsupportedFileType as e:
-            raise HTTPException(415, str(e))
-        accepted.append((f, data, ftype))
+    try:
+        for f in files:
+            tmp, sha, size, head = await _receive(f, limit, s.storage_dir)
+            accepted.append((f, tmp, sha, size))
+            if size == 0:
+                raise HTTPException(400, f"{f.filename} is empty")
+            try:
+                ftype = detect_file_type(f.filename or "upload", f.content_type, head)
+            except UnsupportedFileType as e:
+                raise HTTPException(415, str(e))
+            accepted[-1] += (ftype,)
+    except BaseException:
+        for item in accepted:
+            item[1].unlink(missing_ok=True)
+        raise
     results = []
-    for f, data, ftype in accepted:
+    for f, tmp, sha, size, ftype in accepted:
         doc_id = uuid.uuid4()
         safe = Path(f.filename or "upload").name.replace("/", "_").replace("\\", "_") or "upload"
         path = s.storage_dir / f"{doc_id}_{safe}"
-        path.write_bytes(data)
-        doc = Document(id=doc_id, filename=safe, content_type=f.content_type, file_type=ftype,
-                       sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
-                       storage_path=str(path.resolve()), status=DocumentStatus.QUEUED)
+        tmp.replace(path)
+        doc = Document(id=doc_id, filename=safe, content_type=f.content_type, file_type=ftype, sha256=sha,
+                       size_bytes=size, storage_path=str(path.resolve()), status=DocumentStatus.QUEUED, role=role)
         db.add(doc)
         db.flush()
-        storage.save_copy(db, doc, data)
+        storage.save_copy(db, doc, path)
         db.commit()
         job_id = jobs.enqueue_document(doc_id)
         db.refresh(doc)
@@ -90,6 +113,12 @@ async def upload_documents(files: list[UploadFile] = File(...), db: Session = De
     return results
 
 
+def _child_counts(db: Session, ids) -> dict:
+    rows = db.execute(select(Document.parent_id, func.count()).where(Document.parent_id.in_(list(ids)))
+                      .group_by(Document.parent_id)).all()
+    return dict(rows)
+
+
 @router.get("/documents", response_model=list[DocumentSummary])
 def list_documents(status: str | None = None, limit: int = Query(200, le=1000), offset: int = 0,
                    db: Session = Depends(get_db)):
@@ -97,20 +126,65 @@ def list_documents(status: str | None = None, limit: int = Query(200, le=1000), 
     if status:
         stmt = stmt.where(Document.status == status)
     out = []
-    for d in db.execute(stmt.limit(limit).offset(offset)).scalars():
+    docs = db.execute(stmt.limit(limit).offset(offset)).scalars().all()
+    counts = _child_counts(db, [d.id for d in docs if d.kind == DocumentKind.BUNDLE])
+    for d in docs:
         s = DocumentSummary.model_validate(d)
+        s.child_count = counts.get(d.id, 0)
         if d.invoice:
             inv = d.invoice
             s.vendor_name, s.invoice_number, s.total, s.currency = inv.vendor_name, inv.invoice_number, inv.total, inv.currency
             s.is_valid, s.is_duplicate = inv.is_valid, inv.duplicate_of_id is not None
             s.issue_count = len(inv.validation_issues or [])
+            if inv.cross_checks:
+                s.cross_check_status = ("mismatch" if any(c["status"] == "mismatch" for c in inv.cross_checks)
+                                        else "match")
         out.append(s)
     return out
 
 
 @router.get("/documents/{document_id}", response_model=DocumentOut)
 def get_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
-    return _get_doc(db, document_id)
+    doc = _get_doc(db, document_id)
+    out = DocumentOut.model_validate(doc)
+    if doc.kind == DocumentKind.BUNDLE:
+        kids = db.execute(select(Document).where(Document.parent_id == doc.id).options(selectinload(Document.invoice))
+                          .order_by(Document.page_start)).scalars().all()
+        out.children = [ChildOut(id=k.id, filename=k.filename, status=k.status, page_start=k.page_start,
+                                 page_end=k.page_end, invoice_number=k.invoice.invoice_number if k.invoice else None,
+                                 vendor_name=k.invoice.vendor_name if k.invoice else None,
+                                 total=k.invoice.total if k.invoice else None,
+                                 currency=k.invoice.currency if k.invoice else None) for k in kids]
+    if doc.kind == DocumentKind.LEDGER:
+        out.ledger_rows = db.execute(select(func.count()).where(LedgerEntry.document_id == doc.id)).scalar()
+    return out
+
+
+@router.get("/documents/{document_id}/reconciliation")
+def get_reconciliation(document_id: uuid.UUID, db: Session = Depends(get_db)):
+    """A reference ledger against the uploaded invoices: matched, mismatched and missing invoices,
+    and invoices that are not in the ledger."""
+    doc = _get_doc(db, document_id)
+    if doc.kind != DocumentKind.LEDGER:
+        raise HTTPException(409, "Reconciliation is available for ledger spreadsheets uploaded as reference records")
+    entries = db.execute(select(LedgerEntry).where(LedgerEntry.document_id == doc.id)
+                         .order_by(LedgerEntry.row)).scalars().all()
+    rows = db.execute(select(Document, Invoice).join(Invoice, Invoice.document_id == Document.id)
+                      .where(Document.role == DocumentRole.INVOICE).options(selectinload(Invoice.line_items))
+                      .order_by(Document.created_at)).all()
+    report = crossverify.reconcile([record_from_entry(e, doc.filename) for e in entries],
+                                   [record_from_invoice(d, i) for d, i in rows])
+    report["ledger"] = {"document_id": str(doc.id), "filename": doc.filename, "rows": len(entries)}
+    return report
+
+
+@router.get("/compare")
+def compare_documents(a: uuid.UUID, b: uuid.UUID, db: Session = Depends(get_db)):
+    """Compare any two extracted documents field by field and line by line (PDF vs PDF, PDF vs Excel, ...)."""
+    da, db_ = _get_doc(db, a), _get_doc(db, b)
+    if not da.invoice or not db_.invoice:
+        raise HTTPException(409, "Both documents need an extracted invoice")
+    return crossverify.compare(record_from_invoice(da, da.invoice), record_from_invoice(db_, db_.invoice))
 
 
 @router.get("/documents/{document_id}/file")
@@ -147,6 +221,9 @@ def _render_preview(doc: Document, page: int, cache: Path) -> None:
     if doc.file_type == "pdf":
         from pdf2image import convert_from_path
 
+        page = (doc.page_start or 1) + page - 1  # a bundle part previews its own pages
+        if doc.page_end and page > doc.page_end:
+            raise HTTPException(404, "Page out of range")
         pages = convert_from_path(doc.storage_path, dpi=110, first_page=page, last_page=page)
         if not pages:
             raise HTTPException(404, "Page out of range")
@@ -213,6 +290,7 @@ def correct_invoice(document_id: uuid.UUID, body: CorrectionIn, db: Session = De
     inv = doc.invoice
     if inv is None:
         raise HTTPException(409, f"Document is {doc.status}; nothing to correct yet")
+    old_key = inv.invoice_key
     unknown = set(body.fields) - set(FIELDS)
     if unknown:
         raise HTTPException(422, f"Unknown fields: {sorted(unknown)}")
@@ -249,8 +327,11 @@ def correct_invoice(document_id: uuid.UUID, body: CorrectionIn, db: Session = De
     db.refresh(inv)
     apply_checks(db, doc, inv)
     inv.reviewed = True
-    doc.status = DocumentStatus.REVIEWED if inv.is_valid else DocumentStatus.NEEDS_REVIEW
+    doc.status = status_for(inv)
     db.commit()
+    if doc.role == DocumentRole.REFERENCE:
+        recheck_invoices(db, {old_key, inv.invoice_key})
+        db.commit()
     db.expire_all()
     return _get_doc(db, document_id)
 
@@ -279,9 +360,21 @@ def reprocess(document_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.delete("/documents/{document_id}", status_code=204)
 def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
     doc = _get_doc(db, document_id)
-    Path(doc.storage_path).unlink(missing_ok=True)
+    keys = set()
+    if doc.role == DocumentRole.REFERENCE:
+        keys = ledger_keys(db, doc.id) | ({doc.invoice.invoice_key} if doc.invoice else set())
+    shared = db.execute(select(func.count()).where(Document.storage_path == doc.storage_path,
+                                                   Document.id != doc.id,
+                                                   or_(Document.parent_id.is_(None), Document.parent_id != doc.id))).scalar()
+    if not shared:  # bundle parts share their parent's file
+        Path(doc.storage_path).unlink(missing_ok=True)
+        for p in Path(doc.storage_path).parent.glob(f"{doc.id}_preview_p*.png"):
+            p.unlink(missing_ok=True)
     db.delete(doc)
     db.commit()
+    if keys:
+        recheck_invoices(db, keys)
+        db.commit()
 
 
 @router.get("/jobs/{job_id}", response_model=JobOut)

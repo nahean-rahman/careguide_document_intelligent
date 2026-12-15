@@ -42,7 +42,7 @@ def db_ready():
     init_db()
     yield
     with engine.begin() as c:
-        c.execute(text("TRUNCATE corrections, line_items, invoices, documents CASCADE"))
+        c.execute(text("TRUNCATE corrections, line_items, invoices, ledger_entries, documents CASCADE"))
 
 
 @pytest.fixture
@@ -54,6 +54,6 @@ def client(db_ready):
     from app.main import app
 
     with engine.begin() as c:
-        c.execute(text("TRUNCATE corrections, line_items, invoices, documents CASCADE"))
+        c.execute(text("TRUNCATE corrections, line_items, invoices, ledger_entries, documents CASCADE"))
     with TestClient(app) as tc:
         yield tc

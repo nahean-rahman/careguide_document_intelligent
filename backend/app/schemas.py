@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class LineItemOut(BaseModel):
@@ -45,7 +45,13 @@ class InvoiceOut(BaseModel):
     duplicate_reason: str | None
     reviewed: bool
     line_items: list[LineItemOut]
+    cross_checks: list[dict[str, Any]] = Field(default_factory=list)
     updated_at: datetime
+
+    @field_validator("cross_checks", mode="before")
+    @classmethod
+    def _none_is_empty(cls, v):  # NULL on rows created before the column existed
+        return v or []
 
 
 class DocumentSummary(BaseModel):
@@ -65,6 +71,28 @@ class DocumentSummary(BaseModel):
     is_valid: bool | None = None
     is_duplicate: bool = False
     issue_count: int = 0
+    role: str = "invoice"
+    kind: str = "invoice"
+    parent_id: UUID | None = None
+    page_start: int | None = None
+    page_end: int | None = None
+    page_count: int | None = None
+    pages_done: int | None = None
+    processing_ms: int | None = None
+    child_count: int = 0
+    cross_check_status: str | None = None  # "match" | "mismatch" | None (no reference records)
+
+
+class ChildOut(BaseModel):
+    id: UUID
+    filename: str
+    status: str
+    page_start: int | None
+    page_end: int | None
+    invoice_number: str | None
+    vendor_name: str | None
+    total: Decimal | None
+    currency: str | None
 
 
 class DocumentOut(BaseModel):
@@ -83,7 +111,16 @@ class DocumentOut(BaseModel):
     raw_text: str | None
     created_at: datetime
     processed_at: datetime | None
+    role: str = "invoice"
+    kind: str = "invoice"
+    parent_id: UUID | None = None
+    page_start: int | None = None
+    page_end: int | None = None
+    pages_done: int | None = None
+    processing_ms: int | None = None
     invoice: InvoiceOut | None
+    children: list[ChildOut] = Field(default_factory=list)
+    ledger_rows: int | None = None
 
 
 class UploadResult(BaseModel):

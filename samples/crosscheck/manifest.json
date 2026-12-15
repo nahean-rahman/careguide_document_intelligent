@@ -1,0 +1,453 @@
+{
+  "invoices": [
+    {
+      "file": "invoices/invoice_1_classic.pdf",
+      "invoice_number": "INV2025-0345",
+      "total": "733.65"
+    },
+    {
+      "file": "invoices/invoice_2_modern.pdf",
+      "invoice_number": "BL/2024-1868",
+      "total": "97364.54"
+    },
+    {
+      "file": "invoices/invoice_3_minimal.pdf",
+      "invoice_number": "INV2024-4520",
+      "total": "136605.09"
+    },
+    {
+      "file": "invoices/invoice_4_european.pdf",
+      "invoice_number": "CG-2025-3011",
+      "total": "72.93"
+    },
+    {
+      "file": "invoices/invoice_5_receipt.pdf",
+      "invoice_number": "CG-2024-9963",
+      "total": "590.75"
+    },
+    {
+      "file": "invoices/invoice_6_classic.pdf",
+      "invoice_number": "BL/2025-8025",
+      "total": "28366.37"
+    }
+  ],
+  "references": {
+    "references/statement_1.pdf": {
+      "checks": 1,
+      "expected": "match"
+    },
+    "references/statement_2.pdf": {
+      "checks": 2,
+      "expected": "mismatch",
+      "differs": [
+        "subtotal",
+        "tax",
+        "total",
+        "line_items"
+      ]
+    },
+    "references/export_4.csv": {
+      "checks": 4,
+      "expected": "match"
+    },
+    "references/ledger.xlsx": {
+      "expected_rows": {
+        "matched": 3,
+        "mismatch": 1,
+        "missing": 1
+      },
+      "not_in_ledger": [
+        5,
+        6
+      ],
+      "wrong_total_invoice": 3,
+      "missing_invoice_number": "CG-2024-0876"
+    }
+  },
+  "bundle": {
+    "file": "bundle_8_invoices.pdf",
+    "pages": 10,
+    "invoices": [
+      {
+        "invoice_number": "63926",
+        "first_page": 1,
+        "last_page": 1
+      },
+      {
+        "invoice_number": "50868",
+        "first_page": 2,
+        "last_page": 2
+      },
+      {
+        "invoice_number": "INV-2025-2222",
+        "first_page": 3,
+        "last_page": 4
+      },
+      {
+        "invoice_number": "BL/2024-1472",
+        "first_page": 5,
+        "last_page": 5
+      },
+      {
+        "invoice_number": "36018",
+        "first_page": 6,
+        "last_page": 6
+      },
+      {
+        "invoice_number": "INV-2024-4656",
+        "first_page": 7,
+        "last_page": 8
+      },
+      {
+        "invoice_number": "CG-2024-8862",
+        "first_page": 9,
+        "last_page": 9
+      },
+      {
+        "invoice_number": "CG-2025-1539",
+        "first_page": 10,
+        "last_page": 10
+      }
+    ],
+    "truth": [
+      {
+        "vendor_name": "Apex Diagnostics Inc",
+        "invoice_number": "63926",
+        "invoice_date": "2024-09-01",
+        "due_date": "2024-10-01",
+        "currency": "USD",
+        "subtotal": "66902.28",
+        "tax": "0.00",
+        "total": "66902.28",
+        "bill_to": "Riverside Family Clinic",
+        "line_items": [
+          {
+            "description": "Wheelchair rental (monthly)",
+            "quantity": "12",
+            "unit_price": "73.74",
+            "amount": "884.88"
+          },
+          {
+            "description": "Medication management review",
+            "quantity": "1",
+            "unit_price": "70.70",
+            "amount": "70.70"
+          },
+          {
+            "description": "Oxygen concentrator rental",
+            "quantity": "12",
+            "unit_price": "177.07",
+            "amount": "2124.84"
+          },
+          {
+            "description": "Disposable gloves (box of 100)",
+            "quantity": "1",
+            "unit_price": "8.86",
+            "amount": "8.86"
+          },
+          {
+            "description": "Night shift care",
+            "quantity": "3",
+            "unit_price": "21271.00",
+            "amount": "63813.00"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Lotus Pharma Distributors",
+        "invoice_number": "50868",
+        "invoice_date": "2024-10-15",
+        "due_date": "2024-10-22",
+        "currency": "INR",
+        "subtotal": "13107.02",
+        "tax": "2621.40",
+        "total": "15728.42",
+        "bill_to": "CareGuide Health Ltd",
+        "line_items": [
+          {
+            "description": "Mobility assessment",
+            "quantity": "5",
+            "unit_price": "82.67",
+            "amount": "413.35"
+          },
+          {
+            "description": "Oxygen concentrator rental",
+            "quantity": "5",
+            "unit_price": "177.63",
+            "amount": "888.15"
+          },
+          {
+            "description": "Wound dressing kit",
+            "quantity": "12",
+            "unit_price": "19.96",
+            "amount": "239.52"
+          },
+          {
+            "description": "Physiotherapy session",
+            "quantity": "1",
+            "unit_price": "11566.00",
+            "amount": "11566.00"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Northwind Care Services LLC",
+        "invoice_number": "INV-2025-2222",
+        "invoice_date": "2025-05-08",
+        "due_date": "2025-05-23",
+        "currency": "USD",
+        "subtotal": "222.18",
+        "tax": "44.44",
+        "total": "266.62",
+        "bill_to": "Mrs. Ayesha Rahman",
+        "line_items": [
+          {
+            "description": "Incontinence supplies pack",
+            "quantity": "5",
+            "unit_price": "20.59",
+            "amount": "102.95"
+          },
+          {
+            "description": "Wheelchair rental (monthly)",
+            "quantity": "1",
+            "unit_price": "119.23",
+            "amount": "119.23"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Evergreen Mobility Aids Co.",
+        "invoice_number": "BL/2024-1472",
+        "invoice_date": "2024-03-20",
+        "due_date": "2024-05-04",
+        "currency": "INR",
+        "subtotal": "6661.61",
+        "tax": "0.00",
+        "total": "6661.61",
+        "bill_to": "Green Valley Hospice",
+        "line_items": [
+          {
+            "description": "Glucose test strips (50)",
+            "quantity": "8",
+            "unit_price": "25.76",
+            "amount": "206.08"
+          },
+          {
+            "description": "Home nursing visit",
+            "quantity": "1",
+            "unit_price": "4157.00",
+            "amount": "4157.00"
+          },
+          {
+            "description": "Disposable gloves (box of 100)",
+            "quantity": "1",
+            "unit_price": "8.63",
+            "amount": "8.63"
+          },
+          {
+            "description": "Oxygen concentrator rental",
+            "quantity": "5",
+            "unit_price": "133.64",
+            "amount": "668.20"
+          },
+          {
+            "description": "Night shift care",
+            "quantity": "10",
+            "unit_price": "162.17",
+            "amount": "1621.70"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Apex Diagnostics Inc",
+        "invoice_number": "36018",
+        "invoice_date": "2024-03-30",
+        "due_date": "2024-04-29",
+        "currency": "EUR",
+        "subtotal": "1446.49",
+        "tax": "72.32",
+        "total": "1518.81",
+        "bill_to": "Green Valley Hospice",
+        "line_items": [
+          {
+            "description": "Home nursing visit",
+            "quantity": "10",
+            "unit_price": "55.95",
+            "amount": "559.50"
+          },
+          {
+            "description": "Blood test panel",
+            "quantity": "5",
+            "unit_price": "44.66",
+            "amount": "223.30"
+          },
+          {
+            "description": "Incontinence supplies pack",
+            "quantity": "3",
+            "unit_price": "36.23",
+            "amount": "108.69"
+          },
+          {
+            "description": "Physiotherapy session",
+            "quantity": "5",
+            "unit_price": "94.06",
+            "amount": "470.30"
+          },
+          {
+            "description": "Disposable gloves (box of 100)",
+            "quantity": "10",
+            "unit_price": "8.47",
+            "amount": "84.70"
+          }
+        ]
+      },
+      {
+        "vendor_name": "BlueRiver Laboratory Services",
+        "invoice_number": "INV-2024-4656",
+        "invoice_date": "2024-08-12",
+        "due_date": "2024-09-26",
+        "currency": "GBP",
+        "subtotal": "145781.78",
+        "tax": "21867.27",
+        "total": "167649.05",
+        "bill_to": "CareGuide Health Ltd",
+        "line_items": [
+          {
+            "description": "Caregiver hours",
+            "quantity": "1",
+            "unit_price": "2656.00",
+            "amount": "2656.00"
+          },
+          {
+            "description": "Blood test panel",
+            "quantity": "4",
+            "unit_price": "33.85",
+            "amount": "135.40"
+          },
+          {
+            "description": "Wound dressing kit",
+            "quantity": "10",
+            "unit_price": "13.63",
+            "amount": "136.30"
+          },
+          {
+            "description": "Incontinence supplies pack",
+            "quantity": "8",
+            "unit_price": "30.66",
+            "amount": "245.28"
+          },
+          {
+            "description": "Disposable gloves (box of 100)",
+            "quantity": "10",
+            "unit_price": "12.88",
+            "amount": "128.80"
+          },
+          {
+            "description": "Night shift care",
+            "quantity": "10",
+            "unit_price": "14248.00",
+            "amount": "142480.00"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Sunrise Physio Clinic",
+        "invoice_number": "CG-2024-8862",
+        "invoice_date": "2024-11-12",
+        "due_date": "2024-11-19",
+        "currency": "EUR",
+        "subtotal": "1619.08",
+        "tax": "121.43",
+        "total": "1740.51",
+        "bill_to": "Riverside Family Clinic",
+        "line_items": [
+          {
+            "description": "Home nursing visit",
+            "quantity": "1",
+            "unit_price": "56.82",
+            "amount": "56.82"
+          },
+          {
+            "description": "Telehealth consultation",
+            "quantity": "2",
+            "unit_price": "28.84",
+            "amount": "57.68"
+          },
+          {
+            "description": "Wound dressing kit",
+            "quantity": "1",
+            "unit_price": "17.14",
+            "amount": "17.14"
+          },
+          {
+            "description": "Medication management review",
+            "quantity": "12",
+            "unit_price": "110.40",
+            "amount": "1324.80"
+          },
+          {
+            "description": "Disposable gloves (box of 100)",
+            "quantity": "3",
+            "unit_price": "8.04",
+            "amount": "24.12"
+          },
+          {
+            "description": "Blood test panel",
+            "quantity": "4",
+            "unit_price": "34.63",
+            "amount": "138.52"
+          }
+        ]
+      },
+      {
+        "vendor_name": "Sunrise Physio Clinic",
+        "invoice_number": "CG-2025-1539",
+        "invoice_date": "2025-07-06",
+        "due_date": "2025-07-21",
+        "currency": "GBP",
+        "subtotal": "4301.80",
+        "tax": "322.64",
+        "total": "4624.44",
+        "bill_to": "Harborview Rehab Center",
+        "line_items": [
+          {
+            "description": "Mobility assessment",
+            "quantity": "8",
+            "unit_price": "178.35",
+            "amount": "1426.80"
+          },
+          {
+            "description": "Oxygen concentrator rental",
+            "quantity": "10",
+            "unit_price": "144.30",
+            "amount": "1443.00"
+          },
+          {
+            "description": "Wound dressing kit",
+            "quantity": "1",
+            "unit_price": "15.71",
+            "amount": "15.71"
+          },
+          {
+            "description": "Medication management review",
+            "quantity": "12",
+            "unit_price": "106.21",
+            "amount": "1274.52"
+          },
+          {
+            "description": "Blood test panel",
+            "quantity": "3",
+            "unit_price": "28.10",
+            "amount": "84.30"
+          },
+          {
+            "description": "Physiotherapy session",
+            "quantity": "1",
+            "unit_price": "57.47",
+            "amount": "57.47"
+          }
+        ]
+      }
+    ]
+  }
+}

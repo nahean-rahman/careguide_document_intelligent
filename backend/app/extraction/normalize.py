@@ -122,7 +122,7 @@ def parse_date(s: str | None, dayfirst: bool | None = None) -> date | None:
             if b > 12:
                 dayfirst = False
     try:
-        return dateparser.parse(txt.replace("Sept", "Sep"), dayfirst=bool(dayfirst), fuzzy=True).date()
+        return dateparser.parse(re.sub(r"\bSept\b", "Sep", txt, flags=re.IGNORECASE), dayfirst=bool(dayfirst), fuzzy=True).date()
     except (ValueError, OverflowError):
         return None
 

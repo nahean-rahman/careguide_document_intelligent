@@ -1,0 +1,3 @@
+invoice_number,vendor,invoice_date,due_date,customer,currency,description,qty,unit_price,line_total,subtotal,tax,invoice_total
+CG-2025-3011,Brightpath Medical Supplies Ltd,2025-02-23,2025-04-09,Riverside Family Clinic,EUR,Wound dressing kit,1,8.22,8.22,66.30,6.63,72.93
+CG-2025-3011,Brightpath Medical Supplies Ltd,2025-02-23,2025-04-09,Riverside Family Clinic,EUR,Blood test panel,1,58.08,58.08,66.30,6.63,72.93

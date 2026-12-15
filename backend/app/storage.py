@@ -14,9 +14,9 @@ from .config import get_settings
 from .models import Document, DocumentFile
 
 
-def save_copy(db: Session, doc: Document, data: bytes) -> None:
+def save_copy(db: Session, doc: Document, path: Path) -> None:
     if get_settings().store_files_in_db:
-        db.add(DocumentFile(document_id=doc.id, data=data))
+        db.add(DocumentFile(document_id=doc.id, data=path.read_bytes()))
 
 
 def ensure_local_file(db: Session, doc: Document) -> bool:
@@ -26,7 +26,7 @@ def ensure_local_file(db: Session, doc: Document) -> bool:
         return True
     if not get_settings().store_files_in_db:
         return False
-    row = db.get(DocumentFile, doc.id)
+    row = db.get(DocumentFile, doc.parent_id or doc.id)  # a bundle part shares its parent's file
     if row is None:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)

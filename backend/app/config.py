@@ -39,7 +39,8 @@ class Settings(BaseSettings):
     tesseract_lang: str = "eng"
     ocr_dpi: int = 300
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
-    max_upload_mb: int = 25
+    # Per file. Large enough for ~1,000-page PDFs; uploads are streamed to disk, never held in memory.
+    max_upload_mb: int = 300
 
     # Duplicate detection threshold on the fuzzy score (0..1).
     duplicate_threshold: float = 0.85

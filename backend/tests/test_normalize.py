@@ -31,6 +31,7 @@ def test_find_amounts_mixed_formats():
     ("15/03/2024", None, date(2024, 3, 15)), ("03/15/2024", None, date(2024, 3, 15)),
     ("04/05/2024", True, date(2024, 5, 4)), ("04/05/2024", False, date(2024, 4, 5)),
     ("07.01.2025", None, date(2025, 1, 7)), ("03-May-2024", None, date(2024, 5, 3)), ("5 Mar 2024", None, date(2024, 3, 5)),
+    ("September 10, 2025", None, date(2025, 9, 10)), ("Sept 3, 2025", None, date(2025, 9, 3)),
 ])
 def test_parse_date(raw, dayfirst, expected):
     assert parse_date(raw, dayfirst) == expected
